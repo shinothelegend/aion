@@ -82,3 +82,31 @@ https://github.com/soroban-immortalizer/immortalizer-contracts — "Forever Endo
 Keeper networks for TTL are **crowded** (SoroCron's TTL Guardian is the most complete). Aion must not pitch "a TTL keeper"; it must pitch "pay once, the yield pays the rent, the extension is trustless".
 
 DoraHacks gallery for this event: **not searchable** — the Builds tab (126 builds) shows "Submissions are set private by the hackathon organizer" (checked 15 Dec 2026). X: not searched yet (idea-judge round 2).
+
+### J.5 idea-judge round 2: prior-art search repeated (15 Dec 2026, GitHub repository search API)
+
+Same queries as J.4 plus two new ones. Counts are unchanged from Day 1, so nothing new has appeared that overlaps the idea. The only repository that combines an endowment with a keeper bounty is still Soroban Immortalizer, whose README I read in full for the comparison table in the README.
+
+- query "state archival endowment" - 1 repos
+- query "soroban rent endowment" - 0 repos
+- query "soroban perpetual storage" - 0 repos
+- query "soroban endowment yield ttl" - 0 repos
+- query "stellar permanent storage endowment" - 0 repos
+
+Repositories returned (links only):
+- https://github.com/Biokes/StateGuard
+- https://github.com/Guardaora/archguard-app
+- https://github.com/LazarusProtocol/keeper
+- https://github.com/LazarusProtocol/web
+- https://github.com/PinoyQ8/soroban-nexus
+- https://github.com/Pythagoras-x/soroban-ttl-sentinel
+- https://github.com/T-O-R-C-H/Torch-App
+- https://github.com/T-O-R-C-H/Torch-contract
+- https://github.com/ledgerkeep/ledgerkeep-cli
+- https://github.com/rent-keeper-labs/soroban-keeper-contracts
+- https://github.com/soroban-immortalizer/immortalizer-contracts
+- https://github.com/soroban-immortalizer/immortalizer-radar
+- https://github.com/soroban-immortalizer/immortalizer-terminal
+- https://github.com/sorocon-labs/sorocron
+
+README facts used (read 15 Dec 2026): Immortalizer README: keepers must be authorised by the admin or be the sponsor, attest new_live_until_ledger, bounty is a fixed bounty_per_bump paid from yield first, YieldVault adapter is optional and its tests use a mock vault. SoroCron README: open keepers who stake, owner prepays a fee per run, TTL Guardian is an ordinary scheduled job. X and the private DoraHacks gallery: not searched (gallery is private).
