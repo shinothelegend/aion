@@ -1,0 +1,21 @@
+{
+  "name": "@aion/keeper",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Keeper bot for Aion: finds due pins on Stellar testnet and touches them.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "test": "node --test test/",
+    "typecheck": "tsc --noEmit",
+    "start": "node src/main.ts"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}
