@@ -24,3 +24,11 @@ npm run test:integration        # about 10 minutes
 ```
 
 Plain `npm test` never runs it.
+
+## Invariant report
+
+```bash
+node --env-file=../../.env src/report-main.ts     # or: npm run report (with the env already loaded)
+```
+
+Prints, for every live pin of `AION_VAULT_ID`, the vault's own numbers: principal, value in Blend, surplus, and how many paid touches the keeper log holds for it (and what they paid). The last column is the principal-is-safe check, `value >= principal`. A pin that was just made can show a 1 to 2 stroop shortfall from share rounding until yield accrues; the report says so instead of hiding it.
