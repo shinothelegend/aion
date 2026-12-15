@@ -94,7 +94,7 @@ fn setup<'a>() -> Ctx<'a> {
 }
 
 fn id(env: &Env, b: u8) -> BytesN<32> { BytesN::from_array(env, &[b; 32]) }
-/// 36-byte record -> entry size 36 + ENTRY_OVERHEAD = 256 bytes.
+/// 36-byte record -> entry size 36 + ENTRY_OVERHEAD = 344 bytes (measured on testnet).
 fn record(env: &Env) -> Bytes { Bytes::from_array(env, b"deed:lot-42/plan-7/owner-hash:9f2c1a") }
 
 fn advance(env: &Env, ledgers: u32) { env.ledger().with_mut(|l| l.sequence_number += ledgers); }
@@ -104,9 +104,9 @@ fn pin_ttl(c: &Ctx, pid: &BytesN<32>) -> u32 {
 }
 
 #[test]
-fn record_fixture_is_256_bytes_on_ledger() {
+fn record_fixture_is_344_bytes_on_ledger() {
     let env = Env::default();
-    assert_eq!(record(&env).len() + ENTRY_OVERHEAD, 256);
+    assert_eq!(record(&env).len() + ENTRY_OVERHEAD, 344);
 }
 
 #[test]
@@ -116,11 +116,11 @@ fn sizing_matches_the_perpetuity_formula() {
     let mut c = config(&env, a.clone(), a.clone(), a);
     c.extend_to = 3_000_000;
     c.threshold = 500_000;
-    // rent: 24_700 + 3_108 * 256 = 820_348 µ/ledger -> ceil(820_348 * 6_307_200 / 1e6) = 5_174_099 / yr
-    assert_eq!(rent_micro(&c, 256).unwrap(), 820_348);
-    // touches/yr: ceil(6_307_200 / 2_500_000) = 3 -> 22_200 op fees; cost 5_196_299
-    // * 1.10 / 4% = 142_898_222.5 -> 142_898_223; * 1.5 = 214_347_334.5 -> 214_347_335
-    assert_eq!(required_endowment(&c, 36).unwrap(), 214_347_335);
+    // rent: 24_700 + 3_108 * 344 = 1_093_852 µ/ledger -> ceil(1_093_852 * 6_307_200 / 1e6) = 6_899_144 / yr
+    assert_eq!(rent_micro(&c, 344).unwrap(), 1_093_852);
+    // touches/yr: ceil(6_307_200 / 2_500_000) = 3 -> 22_200 op fees; cost 6_921_344
+    // * 1.10 / 4% = 190_336_960; * 1.5 = 285_505_440
+    assert_eq!(required_endowment(&c, 36).unwrap(), 285_505_440);
     c.yield_bps = 0;
     assert_eq!(required_endowment(&c, 36), Err(Error::BadParams));
 }
@@ -130,8 +130,8 @@ fn payout_reimburses_rent_for_added_ledgers_plus_op_fee_and_bounty() {
     let env = Env::default();
     let a = Address::generate(&env);
     let c = config(&env, a.clone(), a.clone(), a);
-    // ceil(820_348 * 480_000 / 1e6) = 393_768; + 7_400 = 401_168; * 1.1 = 441_284 (floored)
-    assert_eq!(payout(&c, 256, 480_000).unwrap(), 441_284);
+    // ceil(1_093_852 * 480_000 / 1e6) = 525_049; + 7_400 = 532_449; * 1.1 = 585_693 (floored)
+    assert_eq!(payout(&c, 344, 480_000).unwrap(), 585_693);
 }
 
 #[test]
@@ -178,7 +178,7 @@ fn pin_stores_the_record_moves_the_deposit_and_sets_the_ttl() {
     assert_eq!(pin_ttl(&c, &id(&c.env, 3)), 518_400);
     assert_eq!(c.vault.count(), 1);
     let st = c.vault.status(&id(&c.env, 3));
-    assert_eq!((st.size, st.principal, st.value, st.surplus, st.due), (256, q, q, 0, false));
+    assert_eq!((st.size, st.principal, st.value, st.surplus, st.due), (344, q, q, 0, false));
 }
 
 #[test]
@@ -210,7 +210,7 @@ fn keeper_is_paid_from_yield_only_and_the_ttl_really_moves() {
     advance(&c.env, 480_000);
     c.y.bump_index(&(INDEX_ONE * 105 / 100));
     let expected = c.vault.status(&pid).payout;
-    assert_eq!(expected, 441_284);
+    assert_eq!(expected, 585_693);
     let paid = c.vault.touch(&c.keeper, &pid);
     assert!(paid >= expected && paid <= expected + 2, "paid {paid}, expected {expected} (+share rounding)");
     assert_eq!(c.tok.balance(&c.keeper), paid);

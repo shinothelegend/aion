@@ -17,8 +17,8 @@ pub const MICRO: i128 = 1_000_000;
 /// Share index fixed point used by every yield source.
 pub const INDEX_ONE: i128 = 1_000_000_000;
 /// Bytes a pin's ledger entry holds besides the record itself (key, owner, amounts, live_until).
-/// Checked against a real testnet entry at deploy time (see DEPLOYMENTS.md).
-pub const ENTRY_OVERHEAD: u32 = 220;
+/// Measured on testnet 15 Dec 2026: a pin with a 36-byte record is a 344-byte entry (DEPLOYMENTS.md).
+pub const ENTRY_OVERHEAD: u32 = 308;
 
 /// What a yield venue must expose. The deployed system uses `blend-adapter` over a real Blend pool.
 #[contractclient(name = "YieldSourceClient")]
