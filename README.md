@@ -2,22 +2,24 @@
 
 [![CI](https://github.com/shinothelegend/aion/actions/workflows/ci.yml/badge.svg)](https://github.com/shinothelegend/aion/actions/workflows/ci.yml)
 
-**Pay once, and your Soroban data lives on. The deposit earns yield, the yield pays the rent, the principal is never spent.**
+**Pay once, and your Soroban data lives on. The deposit earns yield in a real Blend pool, the yield pays whoever renews the rent, and the principal is never spent.**
+Aion (Greek αἰών, "an age; endless time") is an endowment vault for Soroban state: Arweave's endowment model applied to Soroban rent. **Stellar testnet only. Not audited. No mainnet transaction has been made.**
 
-Aion (Greek αἰών, "an age; endless time") is an endowment vault for Soroban state. Soroban storage is rented: persistent entries are archived when their TTL runs out, and nothing extends them automatically. Aion turns "someone must keep paying rent" into one prepaid deposit, the way a university endowment pays for a building from interest. The idea is Arweave's endowment model applied to Soroban rent.
+**Live site:** https://shinothelegend.github.io/aion/ · **One demo command:** `scripts/demo.sh` (fresh vault, about 12 minutes, [what it asserts](#one-demo-command)) · **How to run everything:** [How to run](#how-to-run) · [AGENTS.md](AGENTS.md)
 
-**Live site (testnet):** https://shinothelegend.github.io/aion/ · **Check it yourself:** `scripts/test-contracts.sh` runs the 16 contract tests; the one-command testnet demo (`scripts/demo.sh`) is being added and is **not built yet**.
+## Deployed (Stellar testnet)
 
-> **Status: work in progress for Stellar Hacks: Full Orbit. Everything runs on Stellar testnet only.** Nothing here is audited. No mainnet transaction has been made.
+| | Contract | Proof |
+|---|---|---|
+| **Main vault** (real cadence: renew every ~144 days) | [`CD6FSFI5…YAUK`](https://stellar.expert/explorer/testnet/contract/CD6FSFI5KJAAPVP4LSVR2AMRTZEJZ7N6ILTGNXL7SG27CNDLEEIBYAUK) | pin of a 36-byte record: [`44df7102…3cab`](https://stellar.expert/explorer/testnet/tx/44df7102cfccbecf7c43c5221deb729ab49bc8caebaa470fdb4e9e6b37103cab), quote 28.7065 XLM |
+| **DEMO CADENCE vault** (a record is due every 100 ledgers, about 8 minutes; **keeper fee not reimbursed, op_fee 0**) | [`CD6ZDPTD…WQNHG`](https://stellar.expert/explorer/testnet/contract/CD6ZDPTDOYSDRAPQVO64QP7Y72XJYHCMOW3BCUNC2PBONKCT3SGWQNHG) | paid touches by a running keeper bot: [`deployments/keeper-log.jsonl`](deployments/keeper-log.jsonl), one explorer link per line |
+| Blend v2 testnet pool (real) | [`CCEBVDYM…4HGF`](https://stellar.expert/explorer/testnet/contract/CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF) | supply and withdraw in [DEPLOYMENTS.md](DEPLOYMENTS.md) |
 
-## How it works
+Every address, transaction hash and what each one proves: [DEPLOYMENTS.md](DEPLOYMENTS.md). Earlier deployments are kept and labelled superseded.
 
-1. **Quote.** The vault prices a record by its size from measured rent, so the endowment is known up front (a 36-byte record needs about 28.7 XLM today).
-2. **Pin.** The owner deposits the quote. The vault stores the record and puts the deposit into a real Blend lending pool through the `blend-adapter` contract.
-3. **Touch.** When a pin is due, anyone can call `touch`. The TTL extension happens inside that same call, and the caller is reimbursed (rent for the ledgers added, the network fee, a bounty) **only from yield above the principal**. If there is not enough surplus, the call is refused. No trusted keeper, nothing to attest.
-4. **Unpin.** The owner can exit at any time and gets everything back, so the principal is never "locked forever".
+## One demo command
 
-Honest limits: the rent model is set by an admin (a trust assumption; an oracle is future work), the testnet Blend pool's yield is not a forecast (sizing assumes a conservative 4 %), and a keeper outage lets a pin lapse until someone touches it (archived entries can be restored).
+`scripts/demo.sh` deploys a fresh DEMO CADENCE vault and runs the whole cycle on testnet, asserting every step and exiting non-zero on the first failure: quote, pin (deposit into the real Blend pool), early touch refused (`NotDue`), wait until due, touch with no surplus refused (`NoSurplus`, principal untouched), `set_rent` past its cap refused (`OutOfBounds`), paid touch (TTL moves, keeper paid from surplus only, value stays above principal), unpin (deposit returned). Every tx hash is printed and the run is written to `deployments/demo-run-<date>.log`.
 
 ## How Aion compares
 
@@ -34,30 +36,37 @@ Closest prior art is **Soroban Immortalizer** (an endowment contract with admin-
 
 What this means: Aion is not "another keeper". Its claim is narrower: **prepay once, the yield pays, and the renewal is permissionless and atomic**, for data that lives in the vault. It does not protect arbitrary contracts, and it has less automation than a keeper network.
 
+## Honest limits
+
+- **Testnet only.** No mainnet use is claimed. "Perpetual" holds only while the yield covers rent; the Blend testnet pool's yield (utilisation about 97.5 %) is **not** a forecast, so sizing assumes a conservative 4 %. If yield falls below rent, touches are refused with `NoSurplus` and the pin lapses until the owner tops up (see [docs/ECONOMICS.md](docs/ECONOMICS.md)); archived entries can be restored.
+- **Trust assumption:** an admin sets the rent prices. They are bounded (+-20 % per call, a hard cap on `op_fee` fixed at deploy, a cooldown between calls, all tested), but there is no oracle yet.
+- **DEMO CADENCE is not the real economics:** its `op_fee` is 0, so keepers are not reimbursed the ~17.8k-stroop network fee there. The main vault charges 20,000 stroops.
+- The wallet-signed write path on the website (pin, renew, unpin through Stellar Wallets Kit) has not been exercised end to end; the read pages are verified against the live RPC. See [TESTING.md](TESTING.md).
+- No users, no adoption: a hackathon prototype.
+
 ## Who needs it, and what it costs
 
 Registries, attestations, deeds and membership lists that must stay readable on-chain for years without anyone remembering to renew them. A 36-byte record is quoted at **28.7 XLM once** (a 1 KB record about 108.6 XLM, [docs/ECONOMICS.md](docs/ECONOMICS.md)). At the measured testnet rent a 344-byte entry costs about 0.69 XLM a year, so the deposit is roughly 40 years of rent at today's price, but unlike a fee it is **returned** when the owner unpins; what it really costs is the yield forgone (about 1.15 XLM a year at the 4 % sizing yield). There are no users or adoption to report: this is a hackathon prototype on testnet.
 
-## What is built so far
+## What is built
 
 | Part | State |
 |---|---|
-| `contracts/aion` vault: quote, pin, top_up, status, touch, unpin, read | done, 13 unit tests (local Soroban test environment) |
+| `contracts/aion` vault: quote, pin, top_up, status, touch, unpin, bounded set_rent | done, 19 unit tests (local Soroban test environment, `TestYield` stand-in for our own interface) |
 | `contracts/blend-adapter`: `YieldSource` over a Blend v2 pool | done, 3 unit tests; Supply/Withdraw proven against the real testnet pool |
-| Testnet deployments and transaction proof | see [DEPLOYMENTS.md](DEPLOYMENTS.md) |
-| `packages/keeper`: bot that renews due pins and logs each paid touch | done, 9 tests; first real paid touch is in [DEPLOYMENTS.md](DEPLOYMENTS.md) |
-| `packages/web`: site to quote, pin, read, renew and unpin (wallet kit, real RPC) | done, 5 tests; live at https://shinothelegend.github.io/aion/ |
-| CI: contract, keeper and web jobs on every push | done, [green on `main`](https://github.com/shinothelegend/aion/actions/workflows/ci.yml) |
-| Testnet integration test, one-command demo, several paid touches in the keeper log | **not done yet** (the log has one paid touch) |
+| `packages/keeper`: bot that renews due pins, logs each paid touch, prints an invariant report | done, 11 unit tests; testnet integration test (skipped unless `AION_IT=1`) |
+| `packages/web`: animated site to quote, pin, read, renew and unpin | done, 14 tests; live on GitHub Pages |
+| CI: contracts (fmt, clippy, tests), keeper, web | [green on `main`](https://github.com/shinothelegend/aion/actions/workflows/ci.yml) |
+| Screenshots | [docs/screens/](docs/screens/) |
 
-Design notes: [specs/aion.md](specs/aion.md). Day-1 feasibility spike with measured rent, network limits and prior art: [judging/aion-idea.md](judging/aion-idea.md). Event rules as read from the live page: [docs/RULES.md](docs/RULES.md).
+Design notes: [specs/aion.md](specs/aion.md). Day-1 feasibility spike: [judging/aion-idea.md](judging/aion-idea.md), [spike/README.md](spike/README.md). Tests and fixtures: [TESTING.md](TESTING.md). Event rules: [docs/RULES.md](docs/RULES.md).
 
 ## How to run
 
 Requirements: Rust with the `wasm32v1-none` target, [stellar-cli](https://github.com/stellar/stellar-cli) 30 or later (soroban-sdk 30 needs it), bash. On Windows, use WSL.
 
 ```bash
-scripts/test-contracts.sh        # run the contract unit tests (16 tests)
+scripts/test-contracts.sh        # run the contract unit tests (22 tests)
 scripts/build-contracts.sh       # build aion.wasm and blend_adapter.wasm
 ```
 

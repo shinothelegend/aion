@@ -1,0 +1,71 @@
+Aion demo run 20261215-0852 on Stellar testnet. DEMO CADENCE: extend_to 130000, threshold 129900 (due every 100 ledgers), op_fee 0.
+This is a short-cadence demo vault, not the main vault's ~144-day cadence.
+
+== 1. Deploy a fresh vault + Blend adapter (DEMO CADENCE)
+   vault CDFVSO4UV7BIB5JJJEMXWFWBLD7LWNZZ6PVPYWQTUBEV3HNAPUW3BVV7
+
+== 2. Quote for a 29-byte record
+   quote 278929365 stroops
+
+== 3. Pin (deposit exactly the quote into the real Blend pool)
+🔗 https://stellar.expert/explorer/testnet/tx/f415689a4bcb326c347fcd97e05d39b14e82531a3745c035dae0bf5069ce033a
+   tx https://stellar.expert/explorer/testnet/tx/f415689a4bcb326c347fcd97e05d39b14e82531a3745c035dae0bf5069ce033a
+   status {"due":false,"live_until":6390221,"owner":"GCVLJCDEGGMCRSBGZTJRFJVFM6CZFGLM3L5VVKMHWMSLZTAIEWCKBRPY","payout":"0","principal":"278929365","size":337,"surplus":"-1","value":"278929364"}
+
+== 4. Early touch must be refused with NotDue (Error #5)
+   refused as expected: NotDue
+
+== 5. Admin raises op_fee to its cap (100000 stroops = 0.01 XLM) so one payout exceeds the few thousand stroops of surplus a pin earns in 8 minutes (shows the NoSurplus guard)
+   tx https://stellar.expert/explorer/testnet/tx/dca03f1aa1d0616af20100e615f0ee107e6e2dde756b87a856cdf3007a29b1f1
+
+== 6. Wait until the record is due (up to ~9 minutes)
+   not due yet (live_until 6390221), 08:52:52
+   not due yet (live_until 6390221), 08:53:13
+   not due yet (live_until 6390221), 08:53:35
+   not due yet (live_until 6390221), 08:53:56
+   not due yet (live_until 6390221), 08:54:17
+   not due yet (live_until 6390221), 08:54:38
+   not due yet (live_until 6390221), 08:54:58
+   not due yet (live_until 6390221), 08:55:19
+   not due yet (live_until 6390221), 08:55:41
+   not due yet (live_until 6390221), 08:56:01
+   not due yet (live_until 6390221), 08:56:22
+   not due yet (live_until 6390221), 08:56:44
+   not due yet (live_until 6390221), 08:57:04
+   not due yet (live_until 6390221), 08:57:25
+   not due yet (live_until 6390221), 08:57:46
+   not due yet (live_until 6390221), 08:58:07
+   not due yet (live_until 6390221), 08:58:28
+   not due yet (live_until 6390221), 08:58:49
+   not due yet (live_until 6390221), 08:59:10
+   not due yet (live_until 6390221), 08:59:31
+   not due yet (live_until 6390221), 08:59:52
+   not due yet (live_until 6390221), 09:00:13
+   not due yet (live_until 6390221), 09:00:33
+   not due yet (live_until 6390221), 09:00:54
+
+== 7. Touch with no surplus must be refused with NoSurplus (Error #9); principal stays untouched
+   refused as expected: NoSurplus
+
+== 7b. The admin cannot go past the cap: op_fee 100001 must be refused with OutOfBounds (Error #12)
+   refused as expected: OutOfBounds
+
+== 8. Admin restores op_fee to 0, then the keeper's touch is paid from surplus only
+   tx https://stellar.expert/explorer/testnet/tx/a00227d65398f9756fc9702c51a7e28ac2a488fdb22b7c2440b9bec7add926bd
+🔗 https://stellar.expert/explorer/testnet/tx/8a22ec12b1f06b9460fbafa793a5d7e62fe66f16dbe3728277cb5d70225f0659
+   tx https://stellar.expert/explorer/testnet/tx/8a22ec12b1f06b9460fbafa793a5d7e62fe66f16dbe3728277cb5d70225f0659
+   keeper paid 128 stroops; status {"due":false,"live_until":6390328,"owner":"GCVLJCDEGGMCRSBGZTJRFJVFM6CZFGLM3L5VVKMHWMSLZTAIEWCKBRPY","payout":"0","principal":"278929365","size":337,"surplus":"11560","value":"278940925"}
+   live_until 6390221 -> 6390328; value 278940925 >= principal 278929365; paid 128 <= surplus 11471
+
+== 9. Unpin: the owner gets the deposit back
+                        ),
+                    ),
+                ],
+            ),
+        ),
+        ext: V0,
+    },
+)
+ASSERTION FAILED: unpin failed
+
+[note added later] Attempt 2 also passed steps 1 to 8 and failed at step 9 (unpin simulation without extra instruction headroom). The deposit was returned by hand. demo.sh now passes --instruction-leeway 300000 as scripts/unpin-testnet.sh does.
