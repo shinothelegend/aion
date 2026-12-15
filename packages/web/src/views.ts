@@ -1,21 +1,12 @@
 import { EXPLORER, KNOWN_PINS, REPO, VAULT_ID } from "./config.ts";
 import { $, esc, stateBox, toast } from "./dom.ts";
-import { formatXlm, humanDuration, isPinId, ledgerToDate, pinIdFromText, shortId } from "./format.ts";
+import { explainContractError } from "./errors.ts";
+import { formatXlm, humanDuration, isPinId, ledgerToDate, pinIdFromText, rentMicroPerLedger, runwayLedgers, shortId } from "./format.ts";
 import * as chain from "./rpc.ts";
 import * as wallet from "./wallet.ts";
 
 const tx = (h: string) => `<a href="${EXPLORER}/tx/${esc(h)}" target="_blank" rel="noopener" class="mono">${esc(shortId(h))}</a>`;
 const err = (e: unknown) => (e instanceof Error ? e.message : String(e));
-
-function explainContractError(msg: string): string {
-  const table: Record<string, string> = {
-    "#5": "Not due yet: this record still has more than the renewal threshold of ledgers left.",
-    "#4": "The vault has no such record.",
-    "#9": "No surplus yield yet: paying the keeper would dip into the principal, so the vault refused.",
-  };
-  const m = msg.match(/Error\(Contract, (#\d+)\)/);
-  return m && table[m[1]] ? table[m[1]] : msg;
-}
 
 async function run(btn: HTMLButtonElement, label: string, job: () => Promise<wallet.TxResult>, done: (r: wallet.TxResult) => void) {
   btn.disabled = true; const prev = btn.textContent; btn.textContent = label;
@@ -114,12 +105,16 @@ export async function recordPage(el: HTMLElement, id: string) {
   if (!isPinId(id)) { el.innerHTML = stateBox("error", "That is not a record id", "A record id is 64 lowercase hex characters."); return; }
   el.innerHTML = `<h1 style="font-size:40px;max-width:none;margin-top:40px;overflow-wrap:anywhere" class="mono">${esc(shortId(id))}</h1>${stateBox("loading", "Reading the vault")}`;
   try {
-    const [s, ledger] = await Promise.all([chain.pinStatus(id), chain.latestLedger()]);
+    const [s, ledger, vcfg] = await Promise.all([chain.pinStatus(id), chain.latestLedger(), chain.vaultConfig()]);
     if (!s) { el.innerHTML = `<h1 class="mono" style="font-size:40px;max-width:none;margin-top:40px">${esc(shortId(id))}</h1>${stateBox("empty", "Not in the vault", "This record was never pinned, or its owner unpinned it.")}`; return; }
     const record = await chain.readRecord(id);
     const secsLeft = (s.liveUntil - ledger) * 5;
     const date = ledgerToDate(s.liveUntil, ledger, Date.now()).toISOString().slice(0, 10);
     const mine = wallet.address() === s.owner;
+    const runway = runwayLedgers(s.surplus, rentMicroPerLedger(vcfg.rentBaseMicro, vcfg.rentByteMicro, s.size));
+    const runwayText = runway > 0
+      ? `Yield already earned above the principal pays this record's rent for about ${humanDuration(runway * 5)} (until about ${ledgerToDate(ledger + runway, ledger, Date.now()).toISOString().slice(0, 10)}), not counting any future yield.`
+      : "No surplus yet: nothing has been earned above the principal, so there is no yield to pay a renewal from.";
     el.innerHTML = `
     <div class="eyebrow" style="margin-top:40px">RECORD</div>
     <h1 class="mono" style="font-size:36px;max-width:none;margin:8px 0 24px;overflow-wrap:anywhere">${esc(id)}</h1>
@@ -134,10 +129,12 @@ export async function recordPage(el: HTMLElement, id: string) {
         <div><dt>Status</dt><dd>${s.due ? `<span class="pill due">renewal due</span>` : `<span class="pill live">alive</span>`}</dd></div>
         <div><dt>Owner</dt><dd><a href="${EXPLORER}/account/${esc(s.owner)}" target="_blank" rel="noopener">${esc(shortId(s.owner))}</a></dd></div>
         <div><dt>Entry size</dt><dd>${s.size} bytes</dd></div>
+        <div><dt>Rent covered by yield</dt><dd>${runway > 0 ? esc(humanDuration(runway * 5)) : "none yet"}</dd></div>
         <div><dt>A renewal would pay</dt><dd>${esc(formatXlm(s.payout))} XLM</dd></div>
         <div><dt>Vault</dt><dd><a href="${EXPLORER}/contract/${VAULT_ID}" target="_blank" rel="noopener">${esc(shortId(VAULT_ID))}</a></dd></div></dl></div>
       <div class="card"><h2>Stored record</h2><div class="mono" style="overflow-wrap:anywhere;background:var(--bg);padding:16px;border-radius:16px;border:1px solid var(--line)">${record === undefined ? "<span class='faint'>(unreadable)</span>" : esc(record)}</div>
         <div class="hint">Read from the vault by a contract call, not from an index.</div>
+        <p class="dim" id="runway" style="margin:16px 0 0">${esc(runwayText)}</p>
         <div class="cta-row" style="justify-content:flex-start;margin-top:20px">
           <button class="btn btn-primary" id="touch" ${s.due ? "" : "disabled"} title="${s.due ? "" : "Not due yet"}">Renew now${s.due ? "" : " (not due)"}</button>
           ${mine ? `<button class="btn btn-ghost" id="unpin">Unpin and withdraw</button>` : ""}</div></div>
