@@ -263,6 +263,8 @@ fn only_the_owner_can_unpin_and_gets_everything_back() {
     c.vault.pin(&c.owner, &pid, &record(&c.env), &q);
     assert_eq!(c.vault.try_unpin(&c.keeper, &pid).err().unwrap().unwrap(), Error::NotOwner);
     c.y.bump_index(&(INDEX_ONE * 101 / 100));
+    // back the 1% index growth with real tokens in the venue, as earned interest would be
+    c.sac.mint(&c.y.address, &(q / 100 + 1));
     let before = c.tok.balance(&c.owner);
     let out = c.vault.unpin(&c.owner, &pid);
     assert_eq!(out, q * 101 / 100);
