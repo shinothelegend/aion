@@ -54,8 +54,8 @@ Registries, attestations, deeds and membership lists that must stay readable on-
 |---|---|
 | `contracts/aion` vault: quote, pin, top_up, status, touch, unpin, bounded set_rent | done, 19 unit tests (local Soroban test environment, `TestYield` stand-in for our own interface) |
 | `contracts/blend-adapter`: `YieldSource` over a Blend v2 pool | done, 3 unit tests; Supply/Withdraw proven against the real testnet pool |
-| `packages/keeper`: bot that renews due pins, logs each paid touch, prints an invariant report | done, 11 unit tests; testnet integration test (skipped unless `AION_IT=1`) |
-| `packages/web`: animated site to quote, pin, read, renew and unpin | done, 14 tests; live on GitHub Pages |
+| `packages/keeper`: bot that renews due pins, logs each paid touch, prints an invariant report | done, 13 unit tests; testnet integration test (skipped unless `AION_IT=1`) |
+| `packages/web`: animated site to quote, pin, read, renew and unpin | done, 16 tests; live on GitHub Pages |
 | CI: contracts (fmt, clippy, tests), keeper, web | [green on `main`](https://github.com/shinothelegend/aion/actions/workflows/ci.yml) |
 | Screenshots | [docs/screens/](docs/screens/) |
 

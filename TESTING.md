@@ -6,8 +6,8 @@ Nothing here is mocked silently. This file says which tests run in a local envir
 |---|---|---|---|
 | Vault contract | `scripts/test-contracts.sh` (or `cargo test --workspace`) | 19 | **Local Soroban test environment** (`soroban-sdk` testutils, in-process). The yield venue is `TestYield`, a stand-in for **our own** `YieldSource` interface so the share index can be moved by hand. It is not a model of Blend. |
 | Blend adapter | same command | 3 | Local environment, **maths and access control only** (share-index conversion, vault-only withdraw). It does not call a pool. |
-| Keeper bot | `cd packages/keeper && npm test` | 9 | Pure logic, config and event parsing. The event fixture is a real response, see below. |
-| Web app | `cd packages/web && npm test` | 9 | Pure helpers: XLM formatting, ledger-to-date, record ids, runway, error-code mapping. No browser, no network. |
+| Keeper bot | `cd packages/keeper && npm test` | 13 | Pure logic, config, event parsing, report, transaction headroom. The event fixture is a real response, see below. |
+| Web app | `cd packages/web && npm test` | 16 | Pure helpers: XLM formatting, ledger-to-date, record ids, runway, error-code mapping. No browser, no network. |
 | Testnet integration | `cd packages/keeper && npm run test:integration` | 1 | **Real Stellar testnet**: pins, waits until due, touches, then reads the pin's ledger entry with `getLedgerEntries`. Skipped unless `AION_IT=1`; needs three env vars (see the keeper README). Also available as a manual GitHub workflow. |
 | Whole cycle | `scripts/demo.sh` | 8 assertions | **Real Stellar testnet**, fresh DEMO CADENCE vault. Writes `deployments/demo-run-<date>.log`. |
 
