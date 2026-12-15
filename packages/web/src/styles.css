@@ -151,3 +151,90 @@ footer { max-width: var(--max); margin: 0 auto; padding: 32px var(--gutter) 48px
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ================= graphical layer: hero, hourglass, motion ================= */
+.hero { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 24px; align-items: center; text-align: left; padding: 40px 0 24px; }
+.hero h1 { margin-left: 0; max-width: 11ch; }
+.hero .lede { margin-left: 0; }
+.hero .cta-row { justify-content: flex-start; }
+.hero-art { position: relative; justify-self: center; width: min(100%, 460px); }
+.hero-art::after { content: ""; position: absolute; inset: auto 12% -4% 12%; height: 22px; background: radial-gradient(closest-side, rgba(217,164,65,.35), transparent); filter: blur(6px); }
+
+/* the hourglass */
+.hg { display: block; width: 100%; height: auto; overflow: visible; }
+.hg-glow { animation: breathe 5s ease-in-out infinite; transform-origin: 200px 240px; }
+.hg-body { transform-origin: 200px 240px; }
+.hg-orbit { transform-box: view-box; }
+.hg-sat { animation: orbit 14s linear infinite; transform-origin: 0 0; }
+.hg-orbit.slow .hg-sat { animation-duration: 23s; }
+.hg-sat.rev { animation-direction: reverse; }
+@keyframes orbit { to { transform: rotate(360deg); } }
+@keyframes breathe { 0%, 100% { opacity: .75; transform: scale(.96); } 50% { opacity: 1; transform: scale(1.04); } }
+.hg .stream { stroke-dasharray: 3 7; animation: fall .5s linear infinite; }
+@keyframes fall { to { stroke-dashoffset: -10; } }
+.hg .mote { fill: #FFD98A; opacity: 0; animation: rise 7s ease-in infinite; animation-delay: var(--d); }
+@keyframes rise { 0% { opacity: 0; transform: translate(0, 0); } 20% { opacity: .8; } 100% { opacity: 0; transform: translate(var(--x), -150px); } }
+
+/* loop: sand drains over ~90% of the cycle, then the glass flips 180 degrees and the state repeats */
+.hg.loop .hg-body { animation: flip 12s cubic-bezier(.6,.05,.2,1) infinite; }
+.hg.loop .sand-top { transform-origin: 0 240px; animation: drain 12s linear infinite; }
+.hg.loop .sand-bottom { transform-origin: 0 410px; animation: fill 12s linear infinite; }
+.hg.loop .stream { animation: fall .5s linear infinite, streamfade 12s linear infinite; }
+@keyframes flip { 0%, 90% { transform: rotate(0); } 100% { transform: rotate(180deg); } }
+@keyframes drain { 0% { transform: scaleY(1); } 90%, 100% { transform: scaleY(0); } }
+@keyframes fill { 0% { transform: scaleY(0); } 90%, 100% { transform: scaleY(1); } }
+@keyframes streamfade { 0%, 88% { opacity: 1; } 90%, 100% { opacity: 0; } }
+
+/* gauge: still glass, sand level = how much time is left */
+.hg.gauge .sand-top { transform-origin: 0 240px; transform: scaleY(var(--left)); transition: transform 1.6s cubic-bezier(.2,.7,.2,1); }
+.hg.gauge .sand-bottom { transform-origin: 0 410px; transform: scaleY(calc(1 - var(--left))); transition: transform 1.6s cubic-bezier(.2,.7,.2,1); }
+.hg.gauge .stream { opacity: .9; }
+
+/* step cards */
+.steps4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--gutter); margin-top: 56px; }
+.step-card { position: relative; background: linear-gradient(180deg, var(--surface-2), var(--surface)); border: 1px solid var(--line); border-radius: var(--radius-card); padding: 28px; overflow: hidden; transition: transform 260ms cubic-bezier(.2,.7,.2,1), border-color 260ms; }
+.step-card:hover { transform: translateY(-4px); border-color: rgba(217,164,65,.5); }
+.step-card::before { content: attr(data-n); position: absolute; right: 18px; top: 6px; font: 500 88px/1 var(--font-mono); color: rgba(217,164,65,.07); }
+.step-card .icon { width: 44px; height: 44px; color: var(--accent); margin-bottom: 18px; }
+.step-card .icon * { stroke-dasharray: 140; stroke-dashoffset: 140; }
+.step-card.in .icon * { animation: draw 1.4s .2s cubic-bezier(.4,0,.2,1) forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.step-card h3 { font: 500 22px/1.2 var(--font-body); margin: 0 0 6px; }
+.step-card p { margin: 0; color: var(--ink-dim); font-size: 16px; }
+
+/* reveal on scroll and page entry */
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); transition-delay: calc(var(--i, 0) * 90ms); }
+.reveal.in { opacity: 1; transform: none; }
+#view > * { animation: enter .55s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* cards glow with the brass on hover */
+.card { transition: border-color .25s, box-shadow .25s, transform .25s; }
+.stat:hover { border-color: rgba(217,164,65,.45); box-shadow: 0 0 0 1px rgba(217,164,65,.15), 0 18px 50px -20px rgba(217,164,65,.35); transform: translateY(-2px); }
+.stat .big { background: linear-gradient(180deg, var(--ink), #cdb98a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.pill.due { animation: pulse 2.2s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(217,164,65,.5); } 50% { box-shadow: 0 0 0 7px rgba(217,164,65,0); } }
+.brand svg { transition: transform .6s cubic-bezier(.6,.05,.2,1); }
+.brand:hover svg { transform: rotate(180deg); }
+
+/* record page: gauge next to the numbers */
+.record-top { display: grid; grid-template-columns: 220px 1fr; gap: var(--gutter); align-items: center; margin-bottom: 24px; }
+.record-top .hg { max-width: 220px; }
+.gauge-cap { text-align: center; font: 400 14px var(--font-mono); color: var(--ink-dim); margin-top: 4px; }
+
+@media (max-width: 880px) {
+  .hero { grid-template-columns: 1fr; text-align: center; }
+  .hero h1, .hero .lede { margin-left: auto; margin-right: auto; }
+  .hero .cta-row { justify-content: center; }
+  .hero-art { width: min(78%, 340px); order: -1; }
+  .steps4 { grid-template-columns: 1fr 1fr; }
+  .record-top { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+}
+@media (max-width: 560px) { .steps4 { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; }
+  .step-card .icon * { stroke-dashoffset: 0; }
+  .hg .mote { display: none; }
+  .hg.loop .sand-top { transform: scaleY(.55); }
+  .hg.loop .sand-bottom { transform: scaleY(.45); }
+}

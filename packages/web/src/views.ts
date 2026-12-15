@@ -2,6 +2,8 @@ import { EXPLORER, KNOWN_PINS, REPO, VAULT_ID } from "./config.ts";
 import { $, esc, stateBox, toast } from "./dom.ts";
 import { explainContractError } from "./errors.ts";
 import { formatXlm, humanDuration, isPinId, ledgerToDate, pinIdFromText, rentMicroPerLedger, runwayLedgers, shortId } from "./format.ts";
+import { hourglass, stepIcon } from "./art.ts";
+import { countUp, reveal } from "./motion.ts";
 import * as chain from "./rpc.ts";
 import * as wallet from "./wallet.ts";
 
@@ -19,18 +21,25 @@ async function run(btn: HTMLButtonElement, label: string, job: () => Promise<wal
 export async function home(el: HTMLElement) {
   el.innerHTML = `
   <section class="hero">
-    <div class="eyebrow">Stellar testnet · Soroban state rent</div>
-    <h1>Pay once. It <em>stays</em> alive.</h1>
-    <p class="lede">Deposit once. The deposit earns yield in a real Blend pool, the yield pays anyone who renews your record's rent, and your principal is never spent.</p>
-    <div class="cta-row"><a class="btn btn-primary" href="#/pin">Pin a record</a><a class="btn btn-ghost" href="#/docs">How it works</a></div>
+    <div>
+      <div class="eyebrow">Stellar testnet · Soroban state rent</div>
+      <h1>Pay once. It <em>stays</em> alive.</h1>
+      <p class="lede">Deposit once. The deposit earns yield in a real Blend pool, the yield pays anyone who renews your record's rent, and your principal is never spent.</p>
+      <div class="cta-row"><a class="btn btn-primary" href="#/pin">Pin a record</a><a class="btn btn-ghost" href="#/docs">How it works</a></div>
+    </div>
+    <div class="hero-art">${hourglass({ mode: "loop", label: "An hourglass whose sand runs down and then flips, with two small satellites orbiting it" })}</div>
   </section>
   <section class="grid grid-4" aria-label="Live vault numbers" id="stats">
     ${["Pins in the vault", "Cost to pin 36 bytes", "Renews when fewer than", "Keeper bounty"].map((l, i) => `<div class="card stat"><div class="label">${l}</div><div class="big" id="s${i}"><span class="skeleton"></span></div><div class="unit" id="u${i}"></div></div>`).join("")}
   </section>
+  <section class="steps4" aria-label="How it works">
+    ${([["deposit","Deposit once","Pay the vault's quote for your record's size. It goes into a Blend lending pool."],["yield","Yield accrues","The pool pays interest. The principal stays yours and is never spent."],["renew","Anyone renews","When the TTL runs short, any keeper extends it and is paid from the surplus only."],["exit","Exit any time","Unpin and take back the principal and what is left of the yield."]] as const).map(([k, h, p], i) => `<div class="step-card reveal" data-n="${i + 1}" style="--i:${i}">${stepIcon(k)}<h3>${h}</h3><p>${p}</p></div>`).join("")}
+  </section>
   <section style="margin-top:56px"><h2>Records pinned by this project</h2><div id="known">${stateBox("loading", "Reading the vault")}</div></section>`;
+  reveal(el);
   try {
     const [cfg, count, q, ledger] = await Promise.all([chain.vaultConfig(), chain.pinCount(), chain.quote(36), chain.latestLedger()]);
-    const set = (i: number, big: string, unit: string) => { $(`#s${i}`, el)!.textContent = big; $(`#u${i}`, el)!.textContent = unit; };
+    const set = (i: number, big: string, unit: string) => { countUp($(`#s${i}`, el)!, big); $(`#u${i}`, el)!.textContent = unit; };
     set(0, String(count), "live records");
     set(1, formatXlm(q), "XLM, one-time deposit");
     set(2, cfg.threshold.toLocaleString("en-US"), `ledgers left (≈ ${humanDuration(cfg.threshold * 5)})`);
@@ -116,8 +125,9 @@ export async function recordPage(el: HTMLElement, id: string) {
       ? `Yield already earned above the principal pays this record's rent for about ${humanDuration(runway * 5)} (until about ${ledgerToDate(ledger + runway, ledger, Date.now()).toISOString().slice(0, 10)}), not counting any future yield.`
       : "No surplus yet: nothing has been earned above the principal, so there is no yield to pay a renewal from.";
     el.innerHTML = `
-    <div class="eyebrow" style="margin-top:40px">RECORD</div>
-    <h1 class="mono" style="font-size:36px;max-width:none;margin:8px 0 24px;overflow-wrap:anywhere">${esc(id)}</h1>
+    <div class="record-top"><div><div class="hg-wrap">${hourglass({ mode: "gauge", left: Math.max(0, Math.min(1, (s.liveUntil - ledger) / vcfg.extendTo)), label: `Sand gauge: ${Math.round(Math.max(0, Math.min(1, (s.liveUntil - ledger) / vcfg.extendTo)) * 100)} percent of one renewal period is left` })}</div><div class="gauge-cap">${Math.round(Math.max(0, Math.min(1, (s.liveUntil - ledger) / vcfg.extendTo)) * 100)}% of the renewal period left</div></div>
+    <div><div class="eyebrow" style="margin-top:8px">RECORD</div>
+    <h1 class="mono" style="font-size:30px;max-width:none;margin:8px 0 0;overflow-wrap:anywhere">${esc(id)}</h1></div></div>
     <div class="grid grid-4">
       <div class="card stat"><div class="label">Principal</div><div class="big">${esc(formatXlm(s.principal))}</div><div class="unit">XLM, never spent</div></div>
       <div class="card stat"><div class="label">Value now</div><div class="big">${esc(formatXlm(s.value))}</div><div class="unit">XLM in Blend</div></div>
