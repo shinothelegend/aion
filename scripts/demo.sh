@@ -19,7 +19,10 @@ exec > >(tee -a "$LOG") 2>&1
 
 NET=testnet
 step() { echo; echo "== $*"; }
-fail() { echo "ASSERTION FAILED: $*"; exit 1; }
+DONE=""
+fail() { DONE=1; echo "ASSERTION FAILED: $*"; exit 1; }
+# Any early end (a command failing under set -e, a killed pipe) must not look like success.
+trap 'rc=$?; if [ -z "$DONE" ]; then echo "ASSERTION FAILED: the script ended early (exit $rc) before the last step"; exit 1; fi' EXIT
 txof() { grep -o 'tx/[0-9a-f]\{64\}' | tail -1 | sed 's|tx/||'; }
 explorer() { echo "   tx https://stellar.expert/explorer/testnet/tx/$1"; }
 # status field from the JSON the vault prints (values are quoted integers or plain numbers/booleans)
@@ -93,9 +96,12 @@ LIVE1=$(field "$S1" live_until); VALUE1=$(field "$S1" value); SURPLUS1=$(field "
 echo "   live_until $LIVE0 -> $LIVE1; value $VALUE1 >= principal $PRINCIPAL; paid $PAID <= surplus $SURPLUS_BEFORE"
 
 step "9. Unpin: the owner gets the deposit back"
-OUT=$(inv --source aion-owner -- unpin --owner "$OWNER" --id "$ID" 2>&1); explorer "$(echo "$OUT" | txof)"
+# Same flag as scripts/unpin-testnet.sh: the Blend withdraw inside unpin needs extra instruction headroom.
+OUT=$(inv --source aion-owner --instruction-leeway 300000 -- unpin --owner "$OWNER" --id "$ID" 2>&1) || { echo "$OUT" | grep -E 'rror|panic|limit|budget|exceeded' | head -8; fail "unpin failed"; }
+explorer "$(echo "$OUT" | txof)"
 RET=$(echo "$OUT" | grep -E '^"?[0-9]+"?$' | tail -1 | tr -d '"')
 [ "$RET" -ge "$PRINCIPAL" ] || fail "returned $RET < principal $PRINCIPAL"
 echo "   returned $RET stroops for a deposit of $PRINCIPAL"
 
+DONE=1
 echo; echo "ALL ASSERTIONS PASSED. Vault $VAULT. Log: $LOG"
