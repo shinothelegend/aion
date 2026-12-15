@@ -30,5 +30,5 @@ The shared skill folders are being installed by **another session on the same ma
 | Rust | ✅ 1.100.0 in WSL, target `wasm32v1-none` added |
 | stellar-cli | ✅ 30.0.1 in WSL (official release binary, sha256 matched the GitHub release digest) |
 | Claude in Chrome | ✅ bridge connected ("Browser 1", Windows) |
-| gitleaks | ❌ not installed yet (needed before the repo goes public) |
+| gitleaks | ✅ 8.30.1 (winget). `gitleaks detect` over all 31 commits on 15 Dec 2026: 3 generic-api-key hits, all the public native-XLM contract id in the `token` field of `deployments/testnet-*.json`, allow-listed in `.gitleaks.toml`; rescan: no leaks found. A tree scan also flags the gitignored `.env`, which is not in history (`git check-ignore` confirms) |
 | `memory_pressure`, `brew`, `sips` (macOS-only) | use `free -h` (WSL), winget, ffmpeg/Pillow |

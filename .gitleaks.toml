@@ -1,0 +1,13 @@
+title = "Aion gitleaks config"
+
+[extend]
+useDefault = true
+
+# The deployment JSON files have a "token" field holding the native-XLM Stellar Asset Contract
+# address (a public C... contract id, see DEPLOYMENTS.md). The generic-api-key rule matches the
+# field name, not a secret. Secrets are never committed; .env is gitignored.
+[[allowlists]]
+description = "public token contract ids in deployment records"
+paths = ['''deployments/testnet-.*\.json''']
+regexTarget = "line"
+regexes = ['''"token":\s*"C[A-Z0-9]{55}"''']
