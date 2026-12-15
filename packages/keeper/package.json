@@ -13,7 +13,7 @@
     "typecheck": "tsc --noEmit",
     "start": "node src/main.ts",
     "report": "node src/report-main.ts",
-    "test:integration": "AION_IT=1 node --test \"test/integration/*.integration.ts\""
+    "test:integration": "node --test \"test/integration/*.integration.ts\""
   },
   "dependencies": {
     "@stellar/stellar-sdk": "17.4.0"

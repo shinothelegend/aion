@@ -19,7 +19,8 @@ Each touch is appended to `deployments/keeper-log.jsonl` with its explorer link.
 It is skipped unless `AION_IT=1`, and it needs a short-cadence vault that no keeper bot is watching (otherwise the bot may touch first). The `scripts/demo.sh` run leaves one behind; or deploy one with `scripts/deploy-testnet.sh it 130000 129900`.
 
 ```bash
-# AION_VAULT_ID = that vault; KEEPER_SECRET and OWNER_SECRET = testnet secret keys (never printed, never committed)
+# AION_IT=1, AION_VAULT_ID = that vault; KEEPER_SECRET and OWNER_SECRET = testnet secret keys (never printed, never committed)
+# set them in the environment first (PowerShell: $env:AION_IT = "1"; bash: export AION_IT=1)
 npm run test:integration        # about 10 minutes
 ```
 
