@@ -1,0 +1,38 @@
+ℹ️  Uploading contract WASM…
+ℹ️  Skipping install because wasm already installed
+ℹ️  Deploying contract using wasm hash c71c7b59274aa3c21d744953037bd830c3ab517b00dd7d946ce0c66114346d8f
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 899a907f270288717bf151b0fffb850ee43ced471e039bdf01c627a5c4369dda
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/899a907f270288717bf151b0fffb850ee43ced471e039bdf01c627a5c4369dda
+🔗 https://lab.stellar.org/r/testnet/contract/CDRPPQDMUAKNEWCLKCOL63SZ4E3E5TS4AZNNTY44MZWYNCDCIKPSI4AY
+✅ Deployed!
+ℹ️  Uploading contract WASM…
+ℹ️  Skipping install because wasm already installed
+ℹ️  Deploying contract using wasm hash 9ca66e7b22ded38b3505f172d34d9f6522b44634604f17529a20becf80ee70ce
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: cbcdb9e4cf7096cef688ffe1195ae83aa6adfd5b49687379715610b302a2a29a
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/cbcdb9e4cf7096cef688ffe1195ae83aa6adfd5b49687379715610b302a2a29a
+🔗 https://lab.stellar.org/r/testnet/contract/CA6XXX5SVS56DQ6VNTRYLZLNUIDZLPHKMOWP4ROBUXLETE3QDYGUCKTU
+✅ Deployed!
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 9b517db90b9d5af5318e6ab93b996d3f520c57c2180cfc038433461a6e5d90e5
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/9b517db90b9d5af5318e6ab93b996d3f520c57c2180cfc038433461a6e5d90e5
+null
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: 3c7a40b1917016cb54e4ae0a1b1c54a73067b35cae28f5e20748c18cbab87f59
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/3c7a40b1917016cb54e4ae0a1b1c54a73067b35cae28f5e20748c18cbab87f59
+null
+🔗 https://stellar.expert/explorer/testnet/tx/b7f031ceddedd8bfefccce930f0861debbdfe259d6730ee5895fa57ca7b5fbd8
+6389865
+🔗 https://stellar.expert/explorer/testnet/tx/5d78441ee986c91f70471828ff2ffb3968218ca81c6888fa729ef404e1f4972f
+6389867
+🔗 https://stellar.expert/explorer/testnet/tx/de5e189ec86211c05a7e377fd5e74b710f18f44adf7d1ca0153cd458febfb589
+6389869
