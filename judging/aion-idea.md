@@ -85,7 +85,7 @@ DoraHacks gallery for this event: **not searchable** — the Builds tab (126 bui
 
 ### J.5 idea-judge round 2: prior-art search repeated (15 Dec 2026, GitHub repository search API)
 
-Same queries as J.4 plus two new ones. Counts are unchanged from Day 1, so nothing new has appeared that overlaps the idea. The only repository that combines an endowment with a keeper bounty is still Soroban Immortalizer, whose README I read in full for the comparison table in the README.
+Same queries as J.4 plus two new ones. Counts are unchanged from Day 1. Repositories not named in J.4 (Biokes/StateGuard, Torch-App, immortalizer-radar, Lazarus web) are keeper, monitor or dashboard tools; none holds an endowment. The only repository that combines an endowment with a keeper bounty is still Soroban Immortalizer, whose README I read in full for the comparison table in the README.
 
 - query "state archival endowment" - 1 repos
 - query "soroban rent endowment" - 0 repos
