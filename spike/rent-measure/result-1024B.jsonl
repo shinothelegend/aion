@@ -1,0 +1,7 @@
+﻿{"rpc":"https://soroban-testnet.stellar.org","latestLedger":6258765,"liveUntil":6379691,"entryXdrBytes":1092}
+{"extendTo":200000,"ledgersBought":79074,"minResourceFee":277817}
+{"extendTo":500000,"ledgersBought":379074,"minResourceFee":1303616}
+{"extendTo":1000000,"ledgersBought":879074,"minResourceFee":3013282}
+{"extendTo":2000000,"ledgersBought":1879074,"minResourceFee":6432613}
+{"extendTo":3000000,"ledgersBought":2879074,"minResourceFee":9851944}
+{"rentStroopsPerLedger":3.4193310714285716,"rentStroopsPerYear_5s":21566404.933714285}

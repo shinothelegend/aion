@@ -1,0 +1,7 @@
+{
+  "name": "aion-spike-rent-measure",
+  "private": true,
+  "type": "module",
+  "scripts": { "measure": "node measure.mjs" },
+  "dependencies": { "@stellar/stellar-sdk": "17.4.0" }
+}

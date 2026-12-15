@@ -1,0 +1,52 @@
+﻿balance before: "99996508891"
+== supply 100 XLM
+🔗 https://stellar.expert/explorer/testnet/tx/b9929f862b8daf27a678bc95dd24754970b479dd60708f6901a1fa51adb0b88a
+📅 CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF - Success - Event: [{"symbol":"supply"},{"address":"CDLZFC3
+SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"},{"address":"GAXDCD4KVDVYB533YAFU5ESJN7RAG745YIZA5PF4UGQXST2TIENTXVD
+3"}] = {"vec":[{"i128":"1000000000"},{"i128":"302685656"}]}
+📅 CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC - Success - Event: [{"symbol":"transfer"},{"address":"GAXDC
+D4KVDVYB533YAFU5ESJN7RAG745YIZA5PF4UGQXST2TIENTXVD3"},{"address":"CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44
+HGF"},{"string":"native"}] = {"i128":"1000000000"}
+{"collateral":{},"liabilities":{},"supply":{"0":"302685656"}}
+== positions
+{"collateral":{},"liabilities":{},"supply":{"0":"302685656"}}
+== withdraw 100 XLM
+📅 CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF - Success - Event: [{"symbol":"withdraw"},{"address":"CDLZF
+C3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"},{"address":"GAXDCD4KVDVYB533YAFU5ESJN7RAG745YIZA5PF4UGQXST2TIENTX
+VD3"}] = {"vec":[{"i128":"1000000000"},{"i128":"302685420"}]}
+📅 CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC - Success - Event: [{"symbol":"transfer"},{"address":"CCEBV
+DYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF"},{"address":"GAXDCD4KVDVYB533YAFU5ESJN7RAG745YIZA5PF4UGQXST2TIENTX
+VD3"},{"string":"native"}] = {"i128":"1000000000"}
+❌ Error event: [{"symbol":"error"},{"error":{"budget":"exceeded_limit"}}] = {"vec":[{"string":"operation instructions 
+exceeds amount specified"},{"u64":"1834430"},{"u64":"1834423"}]}
+❌ error: transaction submission failed: Some(
+    TransactionResult {
+        fee_charged: 11278,
+        result: TxFailed(
+            VecM(
+                [
+                    OpInner(
+                        InvokeHostFunction(
+                            ResourceLimitExceeded,
+                        ),
+                    ),
+                ],
+            ),
+        ),
+        ext: V0,
+    },
+)
+== withdraw all
+🔗 https://stellar.expert/explorer/testnet/tx/f5d56ab7cc92da1e0ef79241c439be25e3a3e6c7232249305d8a4bab12b17d73
+📅 CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF - Success - Event: [{"symbol":"withdraw"},{"address":"CDLZF
+C3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"},{"address":"GAXDCD4KVDVYB533YAFU5ESJN7RAG745YIZA5PF4UGQXST2TIENTX
+VD3"}] = {"vec":[{"i128":"1000002348"},{"i128":"302685656"}]}
+📅 CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC - Success - Event: [{"symbol":"transfer"},{"address":"CCEBV
+DYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF"},{"address":"GAXDCD4KVDVYB533YAFU5ESJN7RAG745YIZA5PF4UGQXST2TIENTX
+VD3"},{"string":"native"}] = {"i128":"1000002348"}
+{"collateral":{},"liabilities":{},"supply":{}}
+== positions after
+{"collateral":{},"liabilities":{},"supply":{}}
+balance after: "99994993455"
+== reserve b_rate now
+"b_rate":"3303766530835"
