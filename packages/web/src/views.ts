@@ -68,7 +68,7 @@ export async function pinPage(el: HTMLElement) {
       <button class="btn btn-primary" id="go" disabled>Connect wallet to pin</button>
       <div class="hint">Testnet only. You need testnet XLM (<a href="https://friendbot.stellar.org" target="_blank" rel="noopener">Friendbot</a>). The deposit is yours: unpin any time and the vault returns principal plus remaining yield.</div>
     </div>
-    <div class="card"><div class="label mono faint">ONE-TIME DEPOSIT</div><div class="quote" id="q">—</div><div class="unit mono dim">XLM, quoted by the vault for this size</div>
+    <div class="card"><div style="max-width:150px;margin:0 auto 8px">${hourglass({ mode: "gauge", left: 1, label: "A full hourglass: the deposit buys a full renewal period, again and again" })}</div><div class="label mono faint">ONE-TIME DEPOSIT</div><div class="quote" id="q">—</div><div class="unit mono dim">XLM, quoted by the vault for this size</div>
       <dl class="rows" style="margin-top:20px"><div><dt>Covers</dt><dd id="cov">—</dd></div><div><dt>Spent</dt><dd>never: only yield pays</dd></div></dl></div>
   </div>`;
   const rec = $<HTMLTextAreaElement>("#rec", el)!, go = $<HTMLButtonElement>("#go", el)!;
@@ -178,13 +178,13 @@ export async function keepersPage(el: HTMLElement) {
   <p class="lede" style="margin-left:0">Anyone can renew a due record and be paid out of that record's own yield. This is every record the vault has emitted events for, plus the ones this project pinned.</p><div id="kb">${stateBox("loading", "Scanning the vault")}</div>`;
   const kb = $("#kb", el)!;
   try {
-    const ledger = await chain.latestLedger();
+    const [ledger, vcfg] = await Promise.all([chain.latestLedger(), chain.vaultConfig()]);
     const { events, oldestLedger } = await chain.events(ledger - 120_960);
     const ids = [...new Set([...KNOWN_PINS.map((k) => k.id), ...events.map((e) => e.id)])];
     const rows = (await Promise.all(ids.map((id) => chain.pinStatus(id).catch(() => undefined)))).filter((s): s is chain.PinStatus => !!s);
     if (!rows.length) { kb.innerHTML = stateBox("empty", "No live records", "Pin one and it will show up here."); return; }
     rows.sort((a, b) => a.liveUntil - b.liveUntil);
-    kb.innerHTML = `<div class="card table-wrap"><table><thead><tr><th>Record</th><th class="num">Live until</th><th>State</th><th class="num">Pays</th><th></th></tr></thead><tbody>${rows.map((s) => `<tr><td><a class="mono" href="#/p/${esc(s.id)}">${esc(shortId(s.id))}</a></td><td class="num">${s.liveUntil.toLocaleString("en-US")}</td><td>${s.due ? `<span class="pill due">due</span>` : `<span class="pill live">alive · ${esc(humanDuration((s.liveUntil - ledger) * 5))}</span>`}</td><td class="num">${esc(formatXlm(s.payout))} XLM</td><td class="num"><button class="btn btn-ghost" data-touch="${esc(s.id)}" style="min-height:40px" ${s.due ? "" : "disabled"}>Renew</button></td></tr>`).join("")}</tbody></table></div>
+    kb.innerHTML = `<div class="card table-wrap"><table><thead><tr><th>Record</th><th class="num">Live until</th><th>State</th><th>Sand left</th><th class="num">Pays</th><th></th></tr></thead><tbody>${rows.map((s) => `<tr><td><a class="mono" href="#/p/${esc(s.id)}">${esc(shortId(s.id))}</a></td><td class="num">${s.liveUntil.toLocaleString("en-US")}</td><td>${s.due ? `<span class="pill due">due</span>` : `<span class="pill live">alive · ${esc(humanDuration((s.liveUntil - ledger) * 5))}</span>`}</td><td><div class="bar" role="img" aria-label="${Math.round(Math.max(0, Math.min(1, (s.liveUntil - ledger) / vcfg.extendTo)) * 100)} percent of the renewal period left"><i style="--w:${Math.max(0, Math.min(1, (s.liveUntil - ledger) / vcfg.extendTo))}"></i></div></td><td class="num">${esc(formatXlm(s.payout))} XLM</td><td class="num"><button class="btn btn-ghost" data-touch="${esc(s.id)}" style="min-height:40px" ${s.due ? "" : "disabled"}>Renew</button></td></tr>`).join("")}</tbody></table></div>
     <div class="hint">Window: ledger ${oldestLedger.toLocaleString("en-US")} to ${ledger.toLocaleString("en-US")} (testnet RPC retention). Want it automatic? Run the keeper bot: <code>node --env-file=.env packages/keeper/src/main.ts</code>.</div>`;
     kb.querySelectorAll<HTMLButtonElement>("button[data-touch]").forEach((b) => b.addEventListener("click", async () => {
       if (!wallet.address()) { try { await wallet.connect(); } catch (e) { toast(esc(err(e))); } return; }
