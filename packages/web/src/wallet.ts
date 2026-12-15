@@ -5,6 +5,7 @@ import { Networks as KitNetworks } from "@creit.tech/stellar-wallets-kit/types";
 import { Address, BASE_FEE, Contract, Networks, TransactionBuilder, nativeToScVal, rpc, scValToNative, xdr } from "@stellar/stellar-sdk";
 import { NETWORK_PASSPHRASE, VAULT_ID } from "./config.ts";
 import { hexToBytes } from "./format.ts";
+import { withHeadroom } from "./resources.ts";
 import { server } from "./rpc.ts";
 
 let started = false;
@@ -45,7 +46,8 @@ async function submit(method: string, args: xdr.ScVal[]): Promise<TxResult> {
   });
   const raw = new TransactionBuilder(account, { fee: BASE_FEE, networkPassphrase: Networks.TESTNET })
     .addOperation(new Contract(VAULT_ID).call(method, ...args)).setTimeout(120).build();
-  const prepared = await server.prepareTransaction(raw); // simulates, adds footprint, resources and auth
+  // simulates, adds footprint, resources and auth; then adds CPU headroom, because a Blend withdraw inside unpin ran out of budget on testnet
+  const prepared = withHeadroom(await server.prepareTransaction(raw));
   const { signedTxXdr } = await StellarWalletsKit.signTransaction(prepared.toXDR(), { networkPassphrase: NETWORK_PASSPHRASE, address: current });
   const tx = TransactionBuilder.fromXDR(signedTxXdr, NETWORK_PASSPHRASE);
   const sent = await server.sendTransaction(tx);

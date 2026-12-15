@@ -12,6 +12,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { Address, BASE_FEE, Contract, Keypair, Networks, TransactionBuilder, nativeToScVal, rpc, scValToNative, xdr } from "@stellar/stellar-sdk";
 import { Chain } from "../../src/chain.ts";
+import { withHeadroom } from "../../src/resources.ts";
 
 const on = process.env.AION_IT === "1";
 const skip = on ? false : "set AION_IT=1 (and AION_VAULT_ID, KEEPER_SECRET, OWNER_SECRET) to run against testnet";
@@ -33,7 +34,7 @@ async function liveUntil(server: rpc.Server, vaultId: string, id: Buffer): Promi
 async function send(server: rpc.Server, signer: Keypair, vault: Contract, method: string, ...args: xdr.ScVal[]) {
   const acct = await server.getAccount(signer.publicKey());
   const tx = new TransactionBuilder(acct, { fee: BASE_FEE, networkPassphrase: Networks.TESTNET }).addOperation(vault.call(method, ...args)).setTimeout(60).build();
-  const prepared = await server.prepareTransaction(tx);
+  const prepared = withHeadroom(await server.prepareTransaction(tx));
   prepared.sign(signer);
   const sent = await server.sendTransaction(prepared);
   assert.notEqual(sent.status, "ERROR", `${method} rejected`);
