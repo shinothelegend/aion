@@ -42,6 +42,7 @@ export class Chain {
     const out: PinEvent[] = [];
     let cursor: string | undefined;
     let latestLedger = startLedger;
+    let pages = 0;
     for (;;) {
       const params: Record<string, unknown> = {
         filters: [{ type: "contract", contractIds: [this.cfg.vaultId] }],
@@ -61,7 +62,9 @@ export class Chain {
         const e = parseEvent(raw);
         if (e) out.push(e);
       }
-      if (body.result.events.length < 200) break;
+      // RPC may scan a bounded range per request and return no events with a cursor to continue from.
+      // Stop when the cursor stops advancing (nothing left up to the latest ledger).
+      if (!body.result.cursor || body.result.cursor === cursor || ++pages > 500) break;
       cursor = body.result.cursor;
     }
     return { events: out, latestLedger };
