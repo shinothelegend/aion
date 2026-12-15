@@ -2,35 +2,37 @@
 ℹ️  Skipping install because wasm already installed
 ℹ️  Deploying contract using wasm hash c71c7b59274aa3c21d744953037bd830c3ab517b00dd7d946ce0c66114346d8f
 ℹ️  Simulating transaction…
-ℹ️  Signing transaction: 502db7f4a75a354639fc89cc6659072d988d7ed3cc57bb91f1a61b29e51df198
+ℹ️  Signing transaction: f829a07ac4a8fe65c1c63ed3fdc0fd635d634c47b2c5be188e5b128d210ce7f7
 🌎 Sending transaction…
 ✅ Transaction submitted successfully!
-🔗 https://stellar.expert/explorer/testnet/tx/502db7f4a75a354639fc89cc6659072d988d7ed3cc57bb91f1a61b29e51df198
-🔗 https://lab.stellar.org/r/testnet/contract/CBL2RDUCW4QQ4OJOM5W7NYISEVXEP2AODLP43J5NPW4FQ2V7NJDVU333
+🔗 https://stellar.expert/explorer/testnet/tx/f829a07ac4a8fe65c1c63ed3fdc0fd635d634c47b2c5be188e5b128d210ce7f7
+🔗 https://lab.stellar.org/r/testnet/contract/CAO75NPYCZW6YGEYJCG3O7ZL7I6Y45XSB4FW7P3LBR3PU5KOXICA7Y6Y
 ✅ Deployed!
 ℹ️  Uploading contract WASM…
-ℹ️  Skipping install because wasm already installed
-ℹ️  Deploying contract using wasm hash 9ca66e7b22ded38b3505f172d34d9f6522b44634604f17529a20becf80ee70ce
 ℹ️  Simulating transaction…
-ℹ️  Signing transaction: 06f21b45e59396a42fbacd8372348b902f18f2e85837a56c94b0ca4f71d14df2
+ℹ️  Signing transaction: 0e026e38f180ed6e30271db94f3b7d825f9667dde436e2346b4d4d5cfc456f56
 🌎 Sending transaction…
 ✅ Transaction submitted successfully!
-🔗 https://stellar.expert/explorer/testnet/tx/06f21b45e59396a42fbacd8372348b902f18f2e85837a56c94b0ca4f71d14df2
-🔗 https://lab.stellar.org/r/testnet/contract/CDU6JEEM36RUYBDEXJG5TWAVLV4PS3ILTTJE3R2OX7X4WXWWUUR3SQZ2
+🔗 https://stellar.expert/explorer/testnet/tx/0e026e38f180ed6e30271db94f3b7d825f9667dde436e2346b4d4d5cfc456f56
+ℹ️  Deploying contract using wasm hash 37c9fbd0b49895c29f0a5a917b38c300aa0b2fd7c8f94799d0c7bc793478a8f8
+ℹ️  Simulating transaction…
+ℹ️  Signing transaction: c2e67d9a88a257e30cfd9025815190d8031fa2ee664bc83970925a65b03d6c91
+🌎 Sending transaction…
+✅ Transaction submitted successfully!
+🔗 https://stellar.expert/explorer/testnet/tx/c2e67d9a88a257e30cfd9025815190d8031fa2ee664bc83970925a65b03d6c91
+🔗 https://lab.stellar.org/r/testnet/contract/CD6FSFI5KJAAPVP4LSVR2AMRTZEJZ7N6ILTGNXL7SG27CNDLEEIBYAUK
 ✅ Deployed!
 ℹ️  Simulating transaction…
-ℹ️  Signing transaction: 5f78b0df22b9ee3b16d776c3006abd1155277389d49d6e31a7f96af6f7c8e4b0
+ℹ️  Signing transaction: 5e92bac1ee5e62a00cfcd9cff423c6cb751e1d0ad15bde0c812e7d6004b694d1
 🌎 Sending transaction…
 ✅ Transaction submitted successfully!
-🔗 https://stellar.expert/explorer/testnet/tx/5f78b0df22b9ee3b16d776c3006abd1155277389d49d6e31a7f96af6f7c8e4b0
+🔗 https://stellar.expert/explorer/testnet/tx/5e92bac1ee5e62a00cfcd9cff423c6cb751e1d0ad15bde0c812e7d6004b694d1
 null
 ℹ️  Simulating transaction…
-ℹ️  Signing transaction: 485d968fdd07a180a98e57111ab1e484a589865f919d576074f28d2b4f7448f6
+ℹ️  Signing transaction: b223cd317b5b7b795c6ee2b7c3518f90ac11152fe83a4e86b459f3a3d4c8b640
 🌎 Sending transaction…
 ✅ Transaction submitted successfully!
-🔗 https://stellar.expert/explorer/testnet/tx/485d968fdd07a180a98e57111ab1e484a589865f919d576074f28d2b4f7448f6
+🔗 https://stellar.expert/explorer/testnet/tx/b223cd317b5b7b795c6ee2b7c3518f90ac11152fe83a4e86b459f3a3d4c8b640
 null
-error: unexpected argument 'aion-deployer' found
-🔗 https://stellar.expert/explorer/testnet/tx/7727677ce9c1cfbdd44770046d7d0cbc1b4a22a68a14ac583c67c83426c372c5
-🔗 https://stellar.expert/explorer/testnet/tx/7f1706cf44ac19e21385d47ddc1e2116ca9629b3b5400f4aa3c7377e8825b7d5
-9259196
+🔗 https://stellar.expert/explorer/testnet/tx/44df7102cfccbecf7c43c5221deb729ab49bc8caebaa470fdb4e9e6b37103cab
+9260030

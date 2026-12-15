@@ -19,7 +19,7 @@ for (;;) {
     console.log(`[${new Date().toISOString()}] pins ${r.checked}, touched ${r.touched.length}`);
     for (const s of r.skipped) console.log(`  skipped ${s.id.slice(0, 8)}: ${s.reason}`);
     for (const t of r.touched) {
-      appendFileSync(cfg.logPath, JSON.stringify(t) + "\n");
+      appendFileSync(cfg.logPath, JSON.stringify({ ...t, vault: cfg.vaultId }) + "\n");
       console.log(`  touched ${t.id.slice(0, 8)}: paid ${t.paidStroops} stroops ${t.explorer}`);
     }
   } catch (e) {
