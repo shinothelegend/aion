@@ -1,0 +1,95 @@
+{
+  "source": "getEvents xdrFormat=json, superseded v1 demo vault CA6XXX5SVS56DQ6VNTRYLZLNUIDZLPHKMOWP4ROBUXLETE3QDYGUCKTU",
+  "events": [
+    {
+      "type": "contract",
+      "ledger": 6259865,
+      "ledgerClosedAt": "2026-12-15T08:22:58Z",
+      "contractId": "CA6XXX5SVS56DQ6VNTRYLZLNUIDZLPHKMOWP4ROBUXLETE3QDYGUCKTU",
+      "id": "0026885915452411904-0000000004",
+      "operationIndex": 0,
+      "transactionIndex": 9,
+      "txHash": "b7f031ceddedd8bfefccce930f0861debbdfe259d6730ee5895fa57ca7b5fbd8",
+      "topicJson": [
+        {
+          "symbol": "pinned"
+        },
+        {
+          "bytes": "d83fb7f4683b3bfa2023d0bfc6e075297ace84024b82bf4629090ddfdd92dd0b"
+        },
+        {
+          "address": "GCVLJCDEGGMCRSBGZTJRFJVFM6CZFGLM3L5VVKMHWMSLZTAIEWCKBRPY"
+        }
+      ],
+      "valueJson": {
+        "map": [
+          {
+            "key": {
+              "symbol": "live_until"
+            },
+            "val": {
+              "u32": 6389865
+            }
+          },
+          {
+            "key": {
+              "symbol": "principal"
+            },
+            "val": {
+              "i128": "282972443"
+            }
+          },
+          {
+            "key": {
+              "symbol": "size"
+            },
+            "val": {
+              "u32": 342
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "contract",
+      "ledger": 6259967,
+      "ledgerClosedAt": "2026-12-15T08:31:28Z",
+      "contractId": "CA6XXX5SVS56DQ6VNTRYLZLNUIDZLPHKMOWP4ROBUXLETE3QDYGUCKTU",
+      "id": "0026886353539092480-0000000002",
+      "operationIndex": 0,
+      "transactionIndex": 13,
+      "txHash": "75809462dddaf5d5864aafc86f8b4d9b4df66c44980fec019d0904ab11f14d3b",
+      "topicJson": [
+        {
+          "symbol": "touched"
+        },
+        {
+          "bytes": "d83fb7f4683b3bfa2023d0bfc6e075297ace84024b82bf4629090ddfdd92dd0b"
+        },
+        {
+          "address": "GDO7Z5ZPQPGHZVJ36IMF4I7OCDIOQNHXRMPFFCNB22WHIOUT3BQWJ4T6"
+        }
+      ],
+      "valueJson": {
+        "map": [
+          {
+            "key": {
+              "symbol": "live_until"
+            },
+            "val": {
+              "u32": 6389967
+            }
+          },
+          {
+            "key": {
+              "symbol": "paid"
+            },
+            "val": {
+              "i128": "122"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
