@@ -21,7 +21,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     vaultId: need("AION_VAULT_ID"),
     keeperSecret: need("KEEPER_SECRET"),
     pollSeconds: Number(env.KEEPER_POLL_SECONDS ?? 30),
-    logPath: env.KEEPER_LOG ?? "keeper-log.jsonl",
+    logPath: env.KEEPER_LOG ?? "deployments/keeper-log.jsonl",
     startLedger: env.KEEPER_START_LEDGER ? Number(env.KEEPER_START_LEDGER) : undefined,
   };
 }

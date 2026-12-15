@@ -11,5 +11,5 @@ test("defaults point at public testnet RPC and a 30 s poll", () => {
   const c = loadConfig({ AION_VAULT_ID: "C", KEEPER_SECRET: "S" });
   assert.equal(c.rpcUrl, "https://soroban-testnet.stellar.org");
   assert.equal(c.pollSeconds, 30);
-  assert.equal(c.logPath, "keeper-log.jsonl");
+  assert.equal(c.logPath, "deployments/keeper-log.jsonl");
 });
