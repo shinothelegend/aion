@@ -5,11 +5,14 @@
   "description": "Keeper bot for Aion: finds due pins on Stellar testnet and touches them.",
   "type": "module",
   "license": "MIT",
-  "engines": { "node": ">=22.12" },
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
     "test": "node --test \"test/*.test.ts\"",
     "typecheck": "tsc --noEmit",
-    "start": "node src/main.ts"
+    "start": "node src/main.ts",
+    "test:integration": "AION_IT=1 node --test \"test/integration/*.integration.ts\""
   },
   "dependencies": {
     "@stellar/stellar-sdk": "17.4.0"

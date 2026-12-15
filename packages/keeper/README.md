@@ -11,3 +11,16 @@ npm test                                         # unit tests (logic, events, co
 ```
 
 Each touch is appended to `deployments/keeper-log.jsonl` with its explorer link. A missing `AION_VAULT_ID` or `KEEPER_SECRET` stops the bot with `Setup required: <VAR>`; the secret is never printed.
+
+## Integration test (real testnet)
+
+`test/integration/cycle.integration.ts` pins a record, waits until it is due, touches it, then reads the pin's **ledger entry** with `getLedgerEntries` and asserts its `liveUntil` moved forward and that `value >= principal`. It unpins at the end, so the deposit comes back.
+
+It is skipped unless `AION_IT=1`, and it needs a short-cadence vault that no keeper bot is watching (otherwise the bot may touch first). The `scripts/demo.sh` run leaves one behind; or deploy one with `scripts/deploy-testnet.sh it 130000 129900`.
+
+```bash
+# AION_VAULT_ID = that vault; KEEPER_SECRET and OWNER_SECRET = testnet secret keys (never printed, never committed)
+npm run test:integration        # about 10 minutes
+```
+
+Plain `npm test` never runs it.
