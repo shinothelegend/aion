@@ -22,7 +22,9 @@ Honest limits: the rent model is set by an admin (a trust assumption; an oracle 
 | `contracts/aion` vault: quote, pin, top_up, status, touch, unpin, read | done, 13 unit tests |
 | `contracts/blend-adapter`: `YieldSource` over a Blend v2 pool | done, 3 unit tests; Supply/Withdraw proven against the real testnet pool |
 | Testnet deployments and transaction proof | see [DEPLOYMENTS.md](DEPLOYMENTS.md) |
-| Keeper bot, web app | not started yet |
+| `packages/keeper`: bot that renews due pins and logs each paid touch | done, 9 tests; first real paid touch is in [DEPLOYMENTS.md](DEPLOYMENTS.md) |
+| `packages/web`: site to quote, pin, read, renew and unpin (wallet kit, real RPC) | done, 5 tests; live at https://shinothelegend.github.io/aion/ |
+| Testnet integration test, CI | not started yet |
 
 Design notes: [specs/aion.md](specs/aion.md). Day-1 feasibility spike with measured rent, network limits and prior art: [judging/aion-idea.md](judging/aion-idea.md). Event rules as read from the live page: [docs/RULES.md](docs/RULES.md).
 
@@ -33,6 +35,13 @@ Requirements: Rust with the `wasm32v1-none` target, [stellar-cli](https://github
 ```bash
 scripts/test-contracts.sh        # run the contract unit tests (16 tests)
 scripts/build-contracts.sh       # build aion.wasm and blend_adapter.wasm
+```
+
+The web app and the keeper bot need Node 22.12 or later:
+
+```bash
+cd packages/web && npm ci && npm run dev                 # site at http://localhost:5173
+node --env-file=.env packages/keeper/src/main.ts --once  # one keeper pass (needs .env, see below)
 ```
 
 To deploy and exercise a vault on testnet you need a funded testnet identity named `aion-deployer` (and `aion-owner`, `aion-keeper`); create them with `spike/make-identities.sh`.
