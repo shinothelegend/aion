@@ -11,7 +11,7 @@ Swept 15 Dec 2026. Network: **Stellar testnet only**. No mainnet funds are neede
 | Blend testnet pool + XLM reserve | adapter | Claude (public) | ✅ pool `CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF`, XLM SAC `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC` | `.env.example` as `BLEND_POOL_ID`, `XLM_SAC_ID` |
 | Testnet RPC | everything | public | ✅ `https://soroban-testnet.stellar.org` | `.env.example` `STELLAR_RPC_URL`, `VITE_RPC_URL` |
 | GitHub CLI signed in (`gh auth login`) for `GITHUB_OWNER` | private repo, Pages | **human** | ❌ gh installed, **not logged in**; `GITHUB_OWNER` not given yet | `gh auth status` |
-| Codex CLI signed in (`codex login`) + `CODEX_MODEL` | code workers | **human** | ❌ codex-cli 0.167.0 installed, **not logged in**; model not given yet | `codex login status` |
+| Codex CLI | not used (human decision, 15 Dec) | n/a | skipped | n/a |
 | Chrome signed in to ChatGPT, Gemini, Grok; Claude in Chrome bridge | art, 3D, hero clip, Grok sharpen | **human** | ❓ not checked yet | their Chrome; Claude never signs in |
 | Browser wallet (Varial, formerly Freighter) on testnet | demo signing on camera | **human** | ❓ not checked yet | their browser |
 | `COPYRIGHT_HOLDER` | LICENSE | **human** | ❌ asked 15 Dec | LICENSE |

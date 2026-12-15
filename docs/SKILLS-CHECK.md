@@ -24,7 +24,7 @@ The shared skill folders are being installed by **another session on the same ma
 | node / npm | ✅ Node 24.19 (Windows); Node also in WSL |
 | git | ✅ |
 | gh | ✅ 2.106.1 installed; ❌ **not logged in** (human) |
-| codex | ✅ codex-cli 0.167.0; ❌ **not logged in** (human) |
+| codex | **Not used.** The human decided on 15 Dec 2026 to skip Codex, so Claude writes all code itself, test-first |
 | ffmpeg | ✅ 9.1 (Windows) |
 | ImageMagick / cwebp | ❌ not installed; use ffmpeg / Pillow for conversions (`sips` equivalent) |
 | Rust | ✅ 1.100.0 in WSL, target `wasm32v1-none` added |
