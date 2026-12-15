@@ -101,6 +101,19 @@ export class Chain {
     }
   }
 
+  /** The vault's whole view of one pin (for reports). undefined when it was unpinned. */
+  async fullStatus(id: string): Promise<{ principal: bigint; value: bigint; surplus: bigint; liveUntil: number; due: boolean } | undefined> {
+    try {
+      const s = (await this.simulateRead("status", nativeToScVal(Buffer.from(id, "hex")))) as {
+        principal: bigint; value: bigint; surplus: bigint; live_until: number; due: boolean;
+      };
+      return { principal: BigInt(s.principal), value: BigInt(s.value), surplus: BigInt(s.surplus), liveUntil: s.live_until, due: s.due };
+    } catch (e) {
+      if (String(e).includes("Error(Contract, #4)")) return undefined;
+      throw e;
+    }
+  }
+
   /** Submits `touch` and waits for the result. Returns the tx hash and what the vault paid the keeper (stroops). */
   async touch(id: string): Promise<{ txHash: string; paid: bigint }> {
     const account = await this.server.getAccount(this.keeperAddress);
