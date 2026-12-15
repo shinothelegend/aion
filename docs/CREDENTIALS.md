@@ -9,7 +9,7 @@ Swept 15 Dec 2026. Network: **Stellar testnet only**. No mainnet funds are neede
 | Testnet owner account `aion-owner` | integration test pins | Claude | ✅ created + funded (`GCVLJCDEGGMCRSBGZTJRFJVFM6CZFGLM3L5VVKMHWMSLZTAIEWCKBRPY`) | keystore; `.env` `OWNER_SECRET` |
 | Spike account `aion-spike` | Day-1 spike only | Claude | ✅ (`GAXDCD4KVDVYB533YAFU5ESJN7RAG745YIZA5PF4UGQXST2TIENTXVD3`) | keystore |
 | Blend testnet pool + XLM reserve | adapter | Claude (public) | ✅ pool `CCEBVDYM32YNYCVNRXQKDFFPISJJCV557CDZEIRBEE4NCV4KHPQ44HGF`, XLM SAC `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC` | `.env.example` as `BLEND_POOL_ID`, `XLM_SAC_ID` |
-| Testnet RPC | everything | public | ✅ `https://soroban-testnet.stellar.org` | `.env.example` `STELLAR_RPC_URL`, `VITE_RPC_URL` |
+| Testnet RPC | everything | public | ✅ `https://soroban-testnet.stellar.org` | `.env.example` `AION_RPC_URL`, `VITE_RPC_URL` |
 | GitHub CLI signed in (`gh auth login`) for `GITHUB_OWNER` | private repo, Pages | **human** | ❌ gh installed, **not logged in**; `GITHUB_OWNER` not given yet | `gh auth status` |
 | Codex CLI | not used (human decision, 15 Dec) | n/a | skipped | n/a |
 | Chrome signed in to ChatGPT, Gemini, Grok; Claude in Chrome bridge | art, 3D, hero clip, Grok sharpen | **human** | ❓ not checked yet | their Chrome; Claude never signs in |

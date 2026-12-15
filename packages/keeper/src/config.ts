@@ -17,7 +17,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     return v;
   };
   return {
-    rpcUrl: env.STELLAR_RPC_URL ?? "https://soroban-testnet.stellar.org",
+    rpcUrl: env.AION_RPC_URL ?? "https://soroban-testnet.stellar.org",
     vaultId: need("AION_VAULT_ID"),
     keeperSecret: need("KEEPER_SECRET"),
     pollSeconds: Number(env.KEEPER_POLL_SECONDS ?? 30),

@@ -4,7 +4,7 @@ A small bot that keeps Aion pins alive. It reads `Pinned` and `Touched` events f
 
 ```bash
 cd packages/keeper && npm install
-# .env at the repo root (gitignored): AION_VAULT_ID, KEEPER_SECRET (testnet secret key), optional STELLAR_RPC_URL
+# .env at the repo root (gitignored): AION_VAULT_ID, KEEPER_SECRET (testnet secret key), optional AION_RPC_URL
 node --env-file=../../.env src/main.ts          # loop, one scan every 30 s
 node --env-file=../../.env src/main.ts --once   # a single pass
 npm test                                         # unit tests (logic, events, config)
