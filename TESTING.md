@@ -24,6 +24,11 @@ The vault + the **real Blend pool** are exercised only on testnet, by the transa
 - `packages/keeper/test/fixtures/pinned-event.json`: the `pinned` event returned by testnet RPC `getEvents` (`xdrFormat: "json"`) for the first long-lived pin: ledger 6259196, tx `7f1706cf44ac19e21385d47ddc1e2116ca9629b3b5400f4aa3c7377e8825b7d5`, event id `0026883042119286784-0000000004`, from the superseded v1 main vault (`CDU6JEEM…SQZ2`). Saved verbatim.
 - `spike/rent-measure/result-*.jsonl`, `spike/blend-roundtrip.log`: raw output of the Day-1 measurements; what each proved is in [spike/README.md](spike/README.md).
 
+## Recorded result of the real-testnet integration test
+
+15 Dec 2026, against vault `CBJOSXPEGHYH3HCRMQHICOGH5XASHBUINEKEGTTJKFYN6TEKP54B4LOR` (DEMO CADENCE, no keeper bot on it): pin, wait until due, touch, read the entry's `liveUntil` from the ledger, unpin. **Pass, 533 s.**
+Its first run failed at unpin: the transaction was accepted but failed on chain with `resource_limit_exceeded` (tx `1ba22e2ee88dc01287f16462fd4798d13030337fb86445745d8317ad565bbcd2`), although simulation had passed. The Blend withdraw inside `unpin` needs more CPU than simulation reports. Fix: `withHeadroom` (1.5x instructions and resource fee, unit-tested), now used by the website's wallet calls and by the integration test. The pin left behind by the failed run was unpinned by hand (tx `a60d8041323d08dde695b985e4660aea8a0c1a92e93b1d8b1529f2ef13df0ddb`, 275,723,845 returned for 275,694,912).
+
 ## Known gaps
 
 - Wallet-signed pin / renew / unpin from the website (Stellar Wallets Kit) has **not** been exercised: it needs a funded testnet wallet and a human to approve. The read paths are verified against the live RPC.
