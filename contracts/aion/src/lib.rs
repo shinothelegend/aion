@@ -55,6 +55,13 @@ pub struct Config {
     /// A pin is due once live_until - now <= threshold.
     pub threshold: u32,
     pub max_data: u32,
+    /// Limits on the admin-set rent model (the trust assumption, bounded): each call to `set_rent` may move
+    /// `rent_base_micro` and `rent_byte_micro` by at most this many bps of their current value...
+    pub rent_step_bps: u32,
+    /// ...may never set `op_fee` above this cap (fixed at init)...
+    pub max_op_fee: i128,
+    /// ...and may be called at most once per this many ledgers.
+    pub rent_cooldown: u32,
 }
 
 #[contracttype]
@@ -63,6 +70,7 @@ pub enum Key {
     Config,
     Pin(BytesN<32>),
     Count,
+    LastRent,
 }
 
 #[contracttype]
@@ -104,12 +112,18 @@ pub enum Error {
     NoSurplus = 9,
     TooLarge = 10,
     AlreadyInitialized = 11,
+    /// `set_rent` asked for a value outside the limits fixed at init.
+    OutOfBounds = 12,
+    /// `set_rent` was called again before `rent_cooldown` ledgers passed.
+    TooSoon = 13,
 }
 
 #[contractevent]
 pub struct Pinned { #[topic] pub id: BytesN<32>, #[topic] pub owner: Address, pub principal: i128, pub size: u32, pub live_until: u32 }
 #[contractevent]
 pub struct Touched { #[topic] pub id: BytesN<32>, #[topic] pub keeper: Address, pub live_until: u32, pub paid: i128 }
+#[contractevent]
+pub struct RentChanged { pub rent_base_micro: i128, pub rent_byte_micro: i128, pub op_fee: i128 }
 #[contractevent]
 pub struct ToppedUp { #[topic] pub id: BytesN<32>, pub amount: i128, pub principal: i128 }
 #[contractevent]
@@ -118,6 +132,12 @@ pub struct Unpinned { #[topic] pub id: BytesN<32>, pub returned: i128 }
 fn ceil_div(a: i128, b: i128) -> Result<i128, Error> {
     if b <= 0 || a < 0 { return Err(Error::Math); }
     a.checked_add(b - 1).map(|x| x / b).ok_or(Error::Math)
+}
+
+/// |new - old| must be at most old * step_bps / BPS (rounded down).
+fn within_step(old: i128, new: i128, step_bps: u32) -> Result<(), Error> {
+    let allowed = mul(old, step_bps as i128)? / BPS;
+    if (new - old).abs() > allowed { Err(Error::OutOfBounds) } else { Ok(()) }
 }
 
 fn mul(a: i128, b: i128) -> Result<i128, Error> { a.checked_mul(b).ok_or(Error::Math) }
@@ -211,7 +231,9 @@ impl Aion {
     pub fn init(env: Env, config: Config) -> Result<(), Error> {
         if env.storage().instance().has(&Key::Config) { return Err(Error::AlreadyInitialized); }
         config.admin.require_auth();
-        if config.extend_to <= config.threshold || config.yield_bps == 0 || config.ledgers_per_year == 0 {
+        if config.extend_to <= config.threshold || config.yield_bps == 0 || config.ledgers_per_year == 0
+            || config.rent_step_bps > BPS as u32 || config.max_op_fee < config.op_fee || config.op_fee < 0
+            || config.rent_base_micro < 0 || config.rent_byte_micro < 0 {
             return Err(Error::BadParams);
         }
         env.storage().instance().set(&Key::Config, &config);
@@ -219,15 +241,27 @@ impl Aion {
         Ok(())
     }
 
-    /// Rent prices move with network config; the admin keeps them current (a trust assumption; future: oracle).
+    /// Rent prices move with network config; the admin keeps them current. That is a trust assumption, so it is
+    /// bounded: per call each of base and per-byte may move by at most `rent_step_bps` of its current value,
+    /// `op_fee` may never exceed `max_op_fee`, and calls are at least `rent_cooldown` ledgers apart. Every change
+    /// emits `RentChanged`.
     pub fn set_rent(env: Env, rent_base_micro: i128, rent_byte_micro: i128, op_fee: i128) -> Result<(), Error> {
         let mut c = cfg(&env)?;
         c.admin.require_auth();
         if rent_base_micro < 0 || rent_byte_micro < 0 || op_fee < 0 { return Err(Error::BadParams); }
+        if op_fee > c.max_op_fee { return Err(Error::OutOfBounds); }
+        let now = env.ledger().sequence();
+        if let Some(last) = env.storage().instance().get::<_, u32>(&Key::LastRent) {
+            if now < last.saturating_add(c.rent_cooldown) { return Err(Error::TooSoon); }
+        }
+        within_step(c.rent_base_micro, rent_base_micro, c.rent_step_bps)?;
+        within_step(c.rent_byte_micro, rent_byte_micro, c.rent_step_bps)?;
         c.rent_base_micro = rent_base_micro;
         c.rent_byte_micro = rent_byte_micro;
         c.op_fee = op_fee;
         env.storage().instance().set(&Key::Config, &c);
+        env.storage().instance().set(&Key::LastRent, &now);
+        RentChanged { rent_base_micro, rent_byte_micro, op_fee }.publish(&env);
         Ok(())
     }
 

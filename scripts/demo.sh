@@ -3,7 +3,7 @@
 # every 100 ledgers, about 8 minutes, instead of every ~144 days) so the cycle can be watched in one sitting.
 #
 #   quote -> pin -> early touch (must be refused: NotDue) -> wait until due
-#   -> touch with no surplus (must be refused: NoSurplus) -> touch (paid from surplus only, TTL moves) -> unpin
+#   -> touch with no surplus (must be refused: NoSurplus; set_rent beyond its cap refused: OutOfBounds) -> touch (paid from surplus only, TTL moves) -> unpin
 #
 # Prints every tx hash, asserts each step, exits non-zero on the first failed assertion.
 # Needs the stellar CLI >= 30 and funded testnet identities aion-deployer, aion-owner, aion-keeper
@@ -29,7 +29,8 @@ echo "Aion demo run $STAMP on Stellar $NET. DEMO CADENCE: extend_to 130000, thre
 echo "This is a short-cadence demo vault, not the main vault's ~144-day cadence."
 
 step "1. Deploy a fresh vault + Blend adapter (DEMO CADENCE)"
-OP_FEE=0 scripts/deploy-testnet.sh "$NAME" 130000 129900 >/dev/null
+# DEMO CADENCE: op_fee 0, set_rent may be called every 5 ledgers (the main vault: once per 100000), op_fee capped at 100000.
+OP_FEE=0 MAX_OP_FEE=100000 RENT_COOLDOWN=5 scripts/deploy-testnet.sh "$NAME" 130000 129900 >/dev/null
 VAULT=$(grep -o '"vault": "[A-Z0-9]*"' "deployments/testnet-$NAME.json" | cut -d'"' -f4)
 echo "   vault $VAULT"
 inv()  { stellar contract invoke --id "$VAULT" --network $NET "$@"; }
@@ -55,8 +56,8 @@ if OUT=$(inv --source aion-keeper -- touch --keeper "$KEEPER" --id "$ID" 2>&1); 
 echo "$OUT" | grep -q '#5' || fail "expected Error(Contract, #5) NotDue, got: $OUT"
 echo "   refused as expected: NotDue"
 
-step "5. Admin raises op_fee to 100 XLM so a payout would exceed any surplus (demo of the NoSurplus guard)"
-OUT=$(inv --source aion-deployer -- set_rent --rent_base_micro 24700 --rent_byte_micro 3108 --op_fee 1000000000 2>&1); explorer "$(echo "$OUT" | txof)"
+step "5. Admin raises op_fee to its cap (100000 stroops = 0.01 XLM) so one payout exceeds the few thousand stroops of surplus a pin earns in 8 minutes (shows the NoSurplus guard)"
+OUT=$(inv --source aion-deployer -- set_rent --rent_base_micro 24700 --rent_byte_micro 3108 --op_fee 100000 2>&1); explorer "$(echo "$OUT" | txof)"
 
 step "6. Wait until the record is due (up to ~9 minutes)"
 for _ in $(seq 1 60); do
@@ -70,6 +71,11 @@ step "7. Touch with no surplus must be refused with NoSurplus (Error #9); princi
 if OUT=$(inv --source aion-keeper -- touch --keeper "$KEEPER" --id "$ID" 2>&1); then fail "touch succeeded without surplus"; fi
 echo "$OUT" | grep -q '#9' || fail "expected Error(Contract, #9) NoSurplus, got: $OUT"
 echo "   refused as expected: NoSurplus"
+
+step "7b. The admin cannot go past the cap: op_fee 100001 must be refused with OutOfBounds (Error #12)"
+if OUT=$(inv --source aion-deployer -- set_rent --rent_base_micro 24700 --rent_byte_micro 3108 --op_fee 100001 2>&1); then fail "set_rent above the cap succeeded"; fi
+echo "$OUT" | grep -q '#12' || fail "expected Error(Contract, #12), got: $OUT"
+echo "   refused as expected: OutOfBounds"
 
 step "8. Admin restores op_fee to 0, then the keeper's touch is paid from surplus only"
 OUT=$(inv --source aion-deployer -- set_rent --rent_base_micro 24700 --rent_byte_micro 3108 --op_fee 0 2>&1); explorer "$(echo "$OUT" | txof)"

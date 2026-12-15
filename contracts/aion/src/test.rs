@@ -66,6 +66,7 @@ fn config(_env: &Env, admin: Address, token: Address, yield_src: Address) -> Con
         ledgers_per_year: 6_307_200,
         yield_bps: 400, safety_bps: 5_000, bounty_bps: 1_000,
         extend_to: 518_400, threshold: 50_000, max_data: 4_096,
+        rent_step_bps: 2_000, max_op_fee: 100_000, rent_cooldown: 1_000,
     }
 }
 
@@ -140,7 +141,7 @@ fn quote_grows_with_size_and_with_rent() {
     let small = c.vault.quote(&36);
     let big = c.vault.quote(&1_024);
     assert!(big > small);
-    c.vault.set_rent(&49_400, &6_216, &7_400);
+    c.vault.set_rent(&29_640, &3_729, &7_400); // +20%, the most one call may add
     assert!(c.vault.quote(&36) > small);
 }
 
@@ -272,4 +273,78 @@ fn only_the_owner_can_unpin_and_gets_everything_back() {
     assert!(c.vault.read(&pid).is_none());
     assert_eq!(c.vault.try_status(&pid).err().unwrap().unwrap(), Error::NotFound);
     assert_eq!(c.vault.count(), 0);
+}
+
+// ---- set_rent is bounded: it is the admin-trust hole, so every limit has a test ----
+
+fn rent_of(c: &Ctx) -> (i128, i128, i128) { let k = c.vault.config(); (k.rent_base_micro, k.rent_byte_micro, k.op_fee) }
+
+#[test]
+fn set_rent_rejects_negative_values() {
+    let c = setup();
+    for args in [(-1, 3_108, 7_400), (24_700, -1, 7_400), (24_700, 3_108, -1)] {
+        assert_eq!(c.vault.try_set_rent(&args.0, &args.1, &args.2).err().unwrap().unwrap(), Error::BadParams);
+    }
+    assert_eq!(rent_of(&c), (24_700, 3_108, 7_400));
+}
+
+#[test]
+fn set_rent_requires_the_admin() {
+    use soroban_sdk::{testutils::{MockAuth, MockAuthInvoke}, IntoVal};
+    let c = setup();
+    let stranger = Address::generate(&c.env);
+    let args = (24_700i128, 3_108i128, 7_400i128);
+    let r = c.vault.mock_auths(&[MockAuth {
+        address: &stranger,
+        invoke: &MockAuthInvoke { contract: &c.vault_id, fn_name: "set_rent", args: (args.0, args.1, args.2).into_val(&c.env), sub_invokes: &[] },
+    }]).try_set_rent(&args.0, &args.1, &args.2);
+    assert!(r.is_err(), "a non-admin must not be able to set rent");
+    // and the admin can
+    c.env.mock_all_auths();
+    c.vault.set_rent(&args.0, &args.1, &args.2);
+}
+
+#[test]
+fn set_rent_moves_each_price_by_at_most_the_stated_percentage() {
+    let c = setup(); // rent_step_bps = 2000, so +-20% of the current value per call
+    assert_eq!(c.vault.try_set_rent(&29_641, &3_108, &7_400).err().unwrap().unwrap(), Error::OutOfBounds); // +20.004%
+    assert_eq!(c.vault.try_set_rent(&24_700, &3_730, &7_400).err().unwrap().unwrap(), Error::OutOfBounds); // 3108*1.2 = 3729.6
+    assert_eq!(c.vault.try_set_rent(&19_759, &3_108, &7_400).err().unwrap().unwrap(), Error::OutOfBounds); // -20.004%
+    c.vault.set_rent(&29_640, &3_729, &7_400); // exactly +20% and the floor of 3729.6: allowed
+    assert_eq!(rent_of(&c), (29_640, 3_729, 7_400));
+    advance(&c.env, 1_000);
+    assert_eq!(c.vault.try_set_rent(&23_712, &2_983, &7_400).err().unwrap().unwrap(), Error::OutOfBounds); // 3729 - 746 > floor(3729 * 0.2) = 745
+    c.vault.set_rent(&23_712, &2_984, &7_400); // -20% of 29640 and the most 3729 may fall: allowed
+}
+
+#[test]
+fn op_fee_can_never_exceed_the_cap_set_at_init() {
+    let c = setup(); // max_op_fee = 100_000
+    c.vault.set_rent(&24_700, &3_108, &100_000);
+    advance(&c.env, 1_000);
+    assert_eq!(c.vault.try_set_rent(&24_700, &3_108, &100_001).err().unwrap().unwrap(), Error::OutOfBounds);
+}
+
+#[test]
+fn set_rent_can_only_be_called_once_per_cooldown() {
+    let c = setup(); // rent_cooldown = 1_000 ledgers
+    c.vault.set_rent(&24_700, &3_108, &8_000);
+    advance(&c.env, 999);
+    assert_eq!(c.vault.try_set_rent(&24_700, &3_108, &9_000).err().unwrap().unwrap(), Error::TooSoon);
+    assert_eq!(rent_of(&c).2, 8_000);
+    advance(&c.env, 1);
+    c.vault.set_rent(&24_700, &3_108, &9_000);
+    assert_eq!(rent_of(&c).2, 9_000);
+}
+
+#[test]
+fn init_rejects_a_cap_below_the_op_fee_and_a_step_above_100_percent() {
+    let c = setup();
+    let fresh = AionClient::new(&c.env, &c.env.register(Aion, ()));
+    let mut cfg = c.vault.config();
+    cfg.max_op_fee = cfg.op_fee - 1;
+    assert_eq!(fresh.try_init(&cfg).err().unwrap().unwrap(), Error::BadParams);
+    cfg.max_op_fee = 100_000;
+    cfg.rent_step_bps = 10_001;
+    assert_eq!(fresh.try_init(&cfg).err().unwrap().unwrap(), Error::BadParams);
 }
