@@ -7,6 +7,11 @@ Aion: endowment-funded permanent Soroban state. **Stellar testnet only.**
 ```bash
 scripts/test-contracts.sh     # cargo test for the workspace (run in WSL on Windows)
 scripts/build-contracts.sh    # stellar contract build -> aion.wasm, blend_adapter.wasm
+scripts/demo.sh               # whole cycle on a fresh DEMO CADENCE testnet vault (about 12 minutes, needs funded testnet identities)
+(cd packages/keeper && npm ci && npm test)   # keeper bot: 9 tests; integration test: npm run test:integration
+(cd packages/web && npm ci && npm test && npm run build)   # site: 14 tests, then a production build
+node scripts/economics.mjs    # endowment table; its 36 B / 4 % cell equals the on-chain quote
+cargo fmt --check && cargo clippy --workspace --all-targets -- -D warnings   # CI runs these too
 ```
 
 Requires Rust + `wasm32v1-none`, stellar-cli >= 30, soroban-sdk 30.0.0 (pinned).
