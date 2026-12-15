@@ -47,3 +47,14 @@ export function isPinId(s: string): boolean {
 export function hexToBytes(hex: string): Uint8Array {
   return Uint8Array.from(hex.match(/../g) ?? [], (h) => parseInt(h, 16));
 }
+
+/** Rent for one ledger of an entry of `entrySize` bytes, micro-stroops (same formula as the vault's rent_micro). */
+export function rentMicroPerLedger(rentBaseMicro: bigint, rentByteMicro: bigint, entrySize: number): bigint {
+  return rentByteMicro * BigInt(entrySize) + rentBaseMicro;
+}
+
+/** How many ledgers of rent the surplus yield already earned would pay for. Zero when there is no surplus. */
+export function runwayLedgers(surplusStroops: bigint, rentMicro: bigint): number {
+  if (surplusStroops <= 0n || rentMicro <= 0n) return 0;
+  return Number((surplusStroops * 1_000_000n) / rentMicro);
+}

@@ -39,3 +39,18 @@ test("pinIdFromText is the sha-256 of the text, hex; isPinId validates", async (
   assert.equal(isPinId("xyz"), false);
   assert.equal(isPinId(id.toUpperCase()), false);
 });
+
+import { rentMicroPerLedger, runwayLedgers } from "../src/format.ts";
+
+test("rentMicroPerLedger is base + per-byte * entry size, in micro-stroops (matches the contract's rent_micro)", () => {
+  // 344-byte pin entry on the main vault: 24_700 + 3_108 * 344 = 1_093_852 (see contracts/aion test)
+  assert.equal(rentMicroPerLedger(24_700n, 3_108n, 344), 1_093_852n);
+});
+
+test("runwayLedgers is surplus divided by rent per ledger, rounded down; zero when there is no surplus", () => {
+  // 43_000 stroops of surplus = 43_000_000_000 micro-stroops; 1_093_852 per ledger
+  assert.equal(runwayLedgers(43_000n, 1_093_852n), 39_310);
+  assert.equal(runwayLedgers(0n, 1_093_852n), 0);
+  assert.equal(runwayLedgers(-2n, 1_093_852n), 0);
+  assert.equal(runwayLedgers(10n, 0n), 0); // a zero rent price must not divide by zero
+});
