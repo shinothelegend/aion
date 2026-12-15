@@ -30,3 +30,7 @@ null
 ✅ Transaction submitted successfully!
 🔗 https://stellar.expert/explorer/testnet/tx/485d968fdd07a180a98e57111ab1e484a589865f919d576074f28d2b4f7448f6
 null
+error: unexpected argument 'aion-deployer' found
+🔗 https://stellar.expert/explorer/testnet/tx/7727677ce9c1cfbdd44770046d7d0cbc1b4a22a68a14ac583c67c83426c372c5
+🔗 https://stellar.expert/explorer/testnet/tx/7f1706cf44ac19e21385d47ddc1e2116ca9629b3b5400f4aa3c7377e8825b7d5
+9259196
