@@ -271,7 +271,7 @@ fn deposit_to_yield(env: &Env, c: &Config, amount: i128) -> i128 {
 }
 
 fn pull_and_deposit(env: &Env, c: &Config, from: &Address, amount: i128) -> i128 {
-    token::Client::new(env, &c.token).transfer(from, &env.current_contract_address(), &amount);
+    token::Client::new(env, &c.token).transfer(from, env.current_contract_address(), &amount);
     deposit_to_yield(env, c, amount)
 }
 

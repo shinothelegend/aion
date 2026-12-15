@@ -32,7 +32,7 @@ impl TestYield {
     }
     pub fn deposit(env: Env, from: Address, amount: i128) -> i128 {
         let t: Address = env.storage().instance().get(&YK::Token).unwrap();
-        TokenClient::new(&env, &t).transfer(&from, &env.current_contract_address(), &amount);
+        TokenClient::new(&env, &t).transfer(&from, env.current_contract_address(), &amount);
         let idx: i128 = env.storage().instance().get(&YK::Index).unwrap();
         amount * INDEX_ONE / idx
     }
