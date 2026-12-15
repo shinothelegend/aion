@@ -1,0 +1,29 @@
+name: Testnet integration (manual)
+
+# Runs the real-testnet pin -> wait -> touch test. Manual only: it takes about 10 minutes and spends testnet XLM.
+# Needs repository secrets AION_IT_VAULT_ID (a short-cadence vault no keeper watches), KEEPER_SECRET and OWNER_SECRET (testnet keys).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: packages/keeper/package-lock.json
+      - run: npm ci
+        working-directory: packages/keeper
+      - run: npm run test:integration
+        working-directory: packages/keeper
+        env:
+          AION_VAULT_ID: ${{ secrets.AION_IT_VAULT_ID }}
+          KEEPER_SECRET: ${{ secrets.KEEPER_SECRET }}
+          OWNER_SECRET: ${{ secrets.OWNER_SECRET }}
