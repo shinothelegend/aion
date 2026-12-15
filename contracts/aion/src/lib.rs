@@ -7,8 +7,8 @@
 //! See `specs/aion.md`.
 use soroban_sdk::{
     auth::{ContractContext, InvokerContractAuthEntry, SubContractInvocation},
-    contract, contractclient, contracterror, contractevent, contractimpl, contracttype, symbol_short, token, vec,
-    Address, Bytes, BytesN, Env, IntoVal,
+    contract, contractclient, contracterror, contractevent, contractimpl, contracttype,
+    symbol_short, token, vec, Address, Bytes, BytesN, Env, IntoVal,
 };
 
 pub const BPS: i128 = 10_000;
@@ -119,44 +119,86 @@ pub enum Error {
 }
 
 #[contractevent]
-pub struct Pinned { #[topic] pub id: BytesN<32>, #[topic] pub owner: Address, pub principal: i128, pub size: u32, pub live_until: u32 }
+pub struct Pinned {
+    #[topic]
+    pub id: BytesN<32>,
+    #[topic]
+    pub owner: Address,
+    pub principal: i128,
+    pub size: u32,
+    pub live_until: u32,
+}
 #[contractevent]
-pub struct Touched { #[topic] pub id: BytesN<32>, #[topic] pub keeper: Address, pub live_until: u32, pub paid: i128 }
+pub struct Touched {
+    #[topic]
+    pub id: BytesN<32>,
+    #[topic]
+    pub keeper: Address,
+    pub live_until: u32,
+    pub paid: i128,
+}
 #[contractevent]
-pub struct RentChanged { pub rent_base_micro: i128, pub rent_byte_micro: i128, pub op_fee: i128 }
+pub struct RentChanged {
+    pub rent_base_micro: i128,
+    pub rent_byte_micro: i128,
+    pub op_fee: i128,
+}
 #[contractevent]
-pub struct ToppedUp { #[topic] pub id: BytesN<32>, pub amount: i128, pub principal: i128 }
+pub struct ToppedUp {
+    #[topic]
+    pub id: BytesN<32>,
+    pub amount: i128,
+    pub principal: i128,
+}
 #[contractevent]
-pub struct Unpinned { #[topic] pub id: BytesN<32>, pub returned: i128 }
+pub struct Unpinned {
+    #[topic]
+    pub id: BytesN<32>,
+    pub returned: i128,
+}
 
 fn ceil_div(a: i128, b: i128) -> Result<i128, Error> {
-    if b <= 0 || a < 0 { return Err(Error::Math); }
+    if b <= 0 || a < 0 {
+        return Err(Error::Math);
+    }
     a.checked_add(b - 1).map(|x| x / b).ok_or(Error::Math)
 }
 
 /// |new - old| must be at most old * step_bps / BPS (rounded down).
 fn within_step(old: i128, new: i128, step_bps: u32) -> Result<(), Error> {
     let allowed = mul(old, step_bps as i128)? / BPS;
-    if (new - old).abs() > allowed { Err(Error::OutOfBounds) } else { Ok(()) }
+    if (new - old).abs() > allowed {
+        Err(Error::OutOfBounds)
+    } else {
+        Ok(())
+    }
 }
 
-fn mul(a: i128, b: i128) -> Result<i128, Error> { a.checked_mul(b).ok_or(Error::Math) }
+fn mul(a: i128, b: i128) -> Result<i128, Error> {
+    a.checked_mul(b).ok_or(Error::Math)
+}
 
 /// Rent for one ledger of an entry of `size` bytes, micro-stroops.
 pub fn rent_micro(c: &Config, size: u32) -> Result<i128, Error> {
-    mul(c.rent_byte_micro, size as i128)?.checked_add(c.rent_base_micro).ok_or(Error::Math)
+    mul(c.rent_byte_micro, size as i128)?
+        .checked_add(c.rent_base_micro)
+        .ok_or(Error::Math)
 }
 
 /// Perpetuity sizing: principal P is sustainable iff P * yield >= yearly cost * (1 + bounty).
 /// Yearly cost = rent for a year + one op fee per touch (a touch every extend_to - threshold ledgers).
 /// P = yearly_cost * (1 + bounty) / yield * (1 + safety). Integer math, rounded UP.
 pub fn required_endowment(c: &Config, data_len: u32) -> Result<i128, Error> {
-    if c.yield_bps == 0 || c.extend_to <= c.threshold || c.ledgers_per_year == 0 { return Err(Error::BadParams); }
+    if c.yield_bps == 0 || c.extend_to <= c.threshold || c.ledgers_per_year == 0 {
+        return Err(Error::BadParams);
+    }
     let size = data_len.checked_add(ENTRY_OVERHEAD).ok_or(Error::Math)?;
     let lpy = c.ledgers_per_year as i128;
     let rent_year = ceil_div(mul(rent_micro(c, size)?, lpy)?, MICRO)?;
     let touches = ceil_div(lpy, (c.extend_to - c.threshold) as i128)?;
-    let cost = rent_year.checked_add(mul(touches, c.op_fee)?).ok_or(Error::Math)?;
+    let cost = rent_year
+        .checked_add(mul(touches, c.op_fee)?)
+        .ok_or(Error::Math)?;
     let with_bounty = mul(cost, BPS + c.bounty_bps as i128)?;
     let base = ceil_div(with_bounty, c.yield_bps as i128)?; // (cost*(1+b)) / (yield_bps/BPS) / BPS
     ceil_div(mul(base, BPS + c.safety_bps as i128)?, BPS)
@@ -171,29 +213,44 @@ pub fn payout(c: &Config, size: u32, added: u32) -> Result<i128, Error> {
 }
 
 fn cfg(env: &Env) -> Result<Config, Error> {
-    let c = env.storage().instance().get(&Key::Config).ok_or(Error::NotInitialized)?;
+    let c = env
+        .storage()
+        .instance()
+        .get(&Key::Config)
+        .ok_or(Error::NotInitialized)?;
     bump_instance(env, &c);
     Ok(c)
 }
 
 /// The vault's own config must outlive every pin, so every call keeps the instance alive too.
 fn bump_instance(env: &Env, c: &Config) {
-    env.storage().instance().extend_ttl(c.extend_to, c.extend_to);
+    env.storage()
+        .instance()
+        .extend_ttl(c.extend_to, c.extend_to);
 }
 
 fn load(env: &Env, id: &BytesN<32>) -> Result<Pin, Error> {
-    env.storage().persistent().get(&Key::Pin(id.clone())).ok_or(Error::NotFound)
+    env.storage()
+        .persistent()
+        .get(&Key::Pin(id.clone()))
+        .ok_or(Error::NotFound)
 }
 
 fn save(env: &Env, c: &Config, id: &BytesN<32>, p: &Pin) {
     let key = Key::Pin(id.clone());
     env.storage().persistent().set(&key, p);
-    env.storage().persistent().extend_ttl(&key, c.extend_to, c.extend_to);
+    env.storage()
+        .persistent()
+        .extend_ttl(&key, c.extend_to, c.extend_to);
 }
 
-fn size_of(p: &Pin) -> u32 { p.data.len() + ENTRY_OVERHEAD }
+fn size_of(p: &Pin) -> u32 {
+    p.data.len() + ENTRY_OVERHEAD
+}
 
-fn value_of(shares: i128, index: i128) -> Result<i128, Error> { Ok(mul(shares, index)? / INDEX_ONE) }
+fn value_of(shares: i128, index: i128) -> Result<i128, Error> {
+    Ok(mul(shares, index)? / INDEX_ONE)
+}
 
 /// Moves `amount` (already held by the vault) into the yield source and returns the shares minted.
 fn deposit_to_yield(env: &Env, c: &Config, amount: i128) -> i128 {
@@ -220,7 +277,9 @@ fn pull_and_deposit(env: &Env, c: &Config, from: &Address, amount: i128) -> i128
 
 fn count_add(env: &Env, delta: i32) {
     let n: u32 = env.storage().instance().get(&Key::Count).unwrap_or(0);
-    env.storage().instance().set(&Key::Count, &((n as i64 + delta as i64).max(0) as u32));
+    env.storage()
+        .instance()
+        .set(&Key::Count, &((n as i64 + delta as i64).max(0) as u32));
 }
 
 #[contract]
@@ -229,11 +288,19 @@ pub struct Aion;
 #[contractimpl]
 impl Aion {
     pub fn init(env: Env, config: Config) -> Result<(), Error> {
-        if env.storage().instance().has(&Key::Config) { return Err(Error::AlreadyInitialized); }
+        if env.storage().instance().has(&Key::Config) {
+            return Err(Error::AlreadyInitialized);
+        }
         config.admin.require_auth();
-        if config.extend_to <= config.threshold || config.yield_bps == 0 || config.ledgers_per_year == 0
-            || config.rent_step_bps > BPS as u32 || config.max_op_fee < config.op_fee || config.op_fee < 0
-            || config.rent_base_micro < 0 || config.rent_byte_micro < 0 {
+        if config.extend_to <= config.threshold
+            || config.yield_bps == 0
+            || config.ledgers_per_year == 0
+            || config.rent_step_bps > BPS as u32
+            || config.max_op_fee < config.op_fee
+            || config.op_fee < 0
+            || config.rent_base_micro < 0
+            || config.rent_byte_micro < 0
+        {
             return Err(Error::BadParams);
         }
         env.storage().instance().set(&Key::Config, &config);
@@ -245,14 +312,25 @@ impl Aion {
     /// bounded: per call each of base and per-byte may move by at most `rent_step_bps` of its current value,
     /// `op_fee` may never exceed `max_op_fee`, and calls are at least `rent_cooldown` ledgers apart. Every change
     /// emits `RentChanged`.
-    pub fn set_rent(env: Env, rent_base_micro: i128, rent_byte_micro: i128, op_fee: i128) -> Result<(), Error> {
+    pub fn set_rent(
+        env: Env,
+        rent_base_micro: i128,
+        rent_byte_micro: i128,
+        op_fee: i128,
+    ) -> Result<(), Error> {
         let mut c = cfg(&env)?;
         c.admin.require_auth();
-        if rent_base_micro < 0 || rent_byte_micro < 0 || op_fee < 0 { return Err(Error::BadParams); }
-        if op_fee > c.max_op_fee { return Err(Error::OutOfBounds); }
+        if rent_base_micro < 0 || rent_byte_micro < 0 || op_fee < 0 {
+            return Err(Error::BadParams);
+        }
+        if op_fee > c.max_op_fee {
+            return Err(Error::OutOfBounds);
+        }
         let now = env.ledger().sequence();
         if let Some(last) = env.storage().instance().get::<_, u32>(&Key::LastRent) {
-            if now < last.saturating_add(c.rent_cooldown) { return Err(Error::TooSoon); }
+            if now < last.saturating_add(c.rent_cooldown) {
+                return Err(Error::TooSoon);
+            }
         }
         within_step(c.rent_base_micro, rent_base_micro, c.rent_step_bps)?;
         within_step(c.rent_byte_micro, rent_byte_micro, c.rent_step_bps)?;
@@ -261,11 +339,18 @@ impl Aion {
         c.op_fee = op_fee;
         env.storage().instance().set(&Key::Config, &c);
         env.storage().instance().set(&Key::LastRent, &now);
-        RentChanged { rent_base_micro, rent_byte_micro, op_fee }.publish(&env);
+        RentChanged {
+            rent_base_micro,
+            rent_byte_micro,
+            op_fee,
+        }
+        .publish(&env);
         Ok(())
     }
 
-    pub fn config(env: Env) -> Result<Config, Error> { cfg(&env) }
+    pub fn config(env: Env) -> Result<Config, Error> {
+        cfg(&env)
+    }
 
     /// Endowment needed to keep a record of `data_len` bytes alive indefinitely.
     pub fn quote(env: Env, data_len: u32) -> Result<i128, Error> {
@@ -273,34 +358,71 @@ impl Aion {
     }
 
     /// Number of live pins.
-    pub fn count(env: Env) -> u32 { env.storage().instance().get(&Key::Count).unwrap_or(0) }
+    pub fn count(env: Env) -> u32 {
+        env.storage().instance().get(&Key::Count).unwrap_or(0)
+    }
 
     /// Pins `data` under `id` with `endowment` (>= quote). Returns the record's live_until ledger.
-    pub fn pin(env: Env, owner: Address, id: BytesN<32>, data: Bytes, endowment: i128) -> Result<u32, Error> {
+    pub fn pin(
+        env: Env,
+        owner: Address,
+        id: BytesN<32>,
+        data: Bytes,
+        endowment: i128,
+    ) -> Result<u32, Error> {
         owner.require_auth();
         let c = cfg(&env)?;
-        if data.len() > c.max_data { return Err(Error::TooLarge); }
-        if env.storage().persistent().has(&Key::Pin(id.clone())) { return Err(Error::AlreadyPinned); }
-        if endowment < required_endowment(&c, data.len())? { return Err(Error::Underfunded); }
+        if data.len() > c.max_data {
+            return Err(Error::TooLarge);
+        }
+        if env.storage().persistent().has(&Key::Pin(id.clone())) {
+            return Err(Error::AlreadyPinned);
+        }
+        if endowment < required_endowment(&c, data.len())? {
+            return Err(Error::Underfunded);
+        }
         let shares = pull_and_deposit(&env, &c, &owner, endowment);
         let live_until = env.ledger().sequence() + c.extend_to;
-        let p = Pin { owner: owner.clone(), shares, principal: endowment, live_until, data };
+        let p = Pin {
+            owner: owner.clone(),
+            shares,
+            principal: endowment,
+            live_until,
+            data,
+        };
         save(&env, &c, &id, &p);
         count_add(&env, 1);
-        Pinned { id, owner, principal: endowment, size: size_of(&p), live_until }.publish(&env);
+        Pinned {
+            id,
+            owner,
+            principal: endowment,
+            size: size_of(&p),
+            live_until,
+        }
+        .publish(&env);
         Ok(live_until)
     }
 
     /// Adds `amount` to a pin's principal. Anyone may fund any pin. Returns the new principal.
     pub fn top_up(env: Env, from: Address, id: BytesN<32>, amount: i128) -> Result<i128, Error> {
         from.require_auth();
-        if amount <= 0 { return Err(Error::BadParams); }
+        if amount <= 0 {
+            return Err(Error::BadParams);
+        }
         let c = cfg(&env)?;
         let mut p = load(&env, &id)?;
-        p.shares = p.shares.checked_add(pull_and_deposit(&env, &c, &from, amount)).ok_or(Error::Math)?;
+        p.shares = p
+            .shares
+            .checked_add(pull_and_deposit(&env, &c, &from, amount))
+            .ok_or(Error::Math)?;
         p.principal = p.principal.checked_add(amount).ok_or(Error::Math)?;
         env.storage().persistent().set(&Key::Pin(id.clone()), &p);
-        ToppedUp { id, amount, principal: p.principal }.publish(&env);
+        ToppedUp {
+            id,
+            amount,
+            principal: p.principal,
+        }
+        .publish(&env);
         Ok(p.principal)
     }
 
@@ -332,7 +454,9 @@ impl Aion {
         let c = cfg(&env)?;
         let mut p = load(&env, &id)?;
         let now = env.ledger().sequence();
-        if p.live_until > now + c.threshold { return Err(Error::NotDue); }
+        if p.live_until > now + c.threshold {
+            return Err(Error::NotDue);
+        }
         let target = now + c.extend_to;
         let pay = payout(&c, size_of(&p), target - p.live_until)?;
         let ys = YieldSourceClient::new(&env, &c.yield_src);
@@ -340,12 +464,20 @@ impl Aion {
         let shares_out = ceil_div(mul(pay, INDEX_ONE)?, index)?;
         let remaining = p.shares.checked_sub(shares_out).ok_or(Error::Math)?;
         // Principal is never spent: after paying, what is left must still be worth the principal.
-        if remaining < 0 || value_of(remaining, index)? < p.principal { return Err(Error::NoSurplus); }
+        if remaining < 0 || value_of(remaining, index)? < p.principal {
+            return Err(Error::NoSurplus);
+        }
         let paid = ys.withdraw(&keeper, &shares_out);
         p.shares = remaining;
         p.live_until = target;
         save(&env, &c, &id, &p);
-        Touched { id, keeper, live_until: target, paid }.publish(&env);
+        Touched {
+            id,
+            keeper,
+            live_until: target,
+            paid,
+        }
+        .publish(&env);
         Ok(paid)
     }
 
@@ -354,7 +486,9 @@ impl Aion {
         owner.require_auth();
         let c = cfg(&env)?;
         let p = load(&env, &id)?;
-        if p.owner != owner { return Err(Error::NotOwner); }
+        if p.owner != owner {
+            return Err(Error::NotOwner);
+        }
         let out = YieldSourceClient::new(&env, &c.yield_src).withdraw(&owner, &p.shares);
         env.storage().persistent().remove(&Key::Pin(id.clone()));
         count_add(&env, -1);
@@ -363,7 +497,10 @@ impl Aion {
     }
 
     pub fn read(env: Env, id: BytesN<32>) -> Option<Bytes> {
-        env.storage().persistent().get::<_, Pin>(&Key::Pin(id)).map(|p| p.data)
+        env.storage()
+            .persistent()
+            .get::<_, Pin>(&Key::Pin(id))
+            .map(|p| p.data)
     }
 }
 

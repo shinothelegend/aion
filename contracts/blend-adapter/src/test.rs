@@ -16,7 +16,10 @@ fn index_rescales_blend_b_rate_from_1e12_to_1e9() {
 fn shares_to_amount_rounds_down_so_the_pool_never_burns_more_than_we_hold() {
     // 302_685_656 bTokens at the stored b_rate 3.303748426216 -> 999_997_259.7 -> 999_997_259 stroops
     // (the pool accrues interest before a withdraw, so the real rate is >= the stored one)
-    assert_eq!(amount_for_shares(302_685_656, 3_303_748_426_216).unwrap(), 999_997_259);
+    assert_eq!(
+        amount_for_shares(302_685_656, 3_303_748_426_216).unwrap(),
+        999_997_259
+    );
     assert_eq!(amount_for_shares(0, 3_303_748_426_216).unwrap(), 0);
 }
 
@@ -31,8 +34,14 @@ fn only_the_vault_can_move_funds() {
     let id = env.register(BlendAdapter, ());
     let a = BlendAdapterClient::new(&env, &id);
     a.init(&vault, &pool, &xlm);
-    assert_eq!(a.try_deposit(&stranger, &100).err().unwrap().unwrap(), Error::NotVault);
+    assert_eq!(
+        a.try_deposit(&stranger, &100).err().unwrap().unwrap(),
+        Error::NotVault
+    );
     // withdraw names the recipient, so it checks the vault's authorisation instead of the caller argument
     assert!(a.try_withdraw(&stranger, &100).is_err());
-    assert_eq!(a.try_init(&vault, &pool, &xlm).err().unwrap().unwrap(), Error::AlreadyInitialized);
+    assert_eq!(
+        a.try_init(&vault, &pool, &xlm).err().unwrap().unwrap(),
+        Error::AlreadyInitialized
+    );
 }
